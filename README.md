@@ -6,6 +6,20 @@ This project was generated with [Angular CLI](https://github.com/angular/angular
 
 Run `yarn dev` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
 
+## Map tiles
+
+The observation map uses Mapbox raster tiles (Static Tiles API). The token is kept out of the repo:
+
+- Set `MAPBOX_API_KEY=pk...` in `.env` (on servers next to the `SENTRY_*` vars).
+- `yarn keys` writes it to the gitignored `src/environments/keys.ts`. It runs on every `yarn install`; after changing `.env`, run `yarn keys` again. Without a key the map has no tiles.
+- `environment.local.ts` is gitignored, so it may hold the local token inline instead.
+
+The token still ships in the public JS bundle, so lock it down in Mapbox:
+
+- Public scope `styles:tiles` only, no secret scopes.
+- URL restrictions: one token for production/staging domains, a separate one for local dev (`http://localhost:4200`). Wildcards aren't supported, so list each origin.
+- Usage notifications for the Static Tiles API. Mapbox has no spending cap and usage is billed per account, shared with the portal.
+
 ## Code scaffolding
 
 Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive/pipe/service/class/module`.
