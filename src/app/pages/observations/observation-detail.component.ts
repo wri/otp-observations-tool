@@ -28,6 +28,7 @@ import { CountriesService } from 'app/services/countries.service';
 import { Country } from 'app/models/country.model';
 import { Component, ViewChild, ElementRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import * as L from 'leaflet';
+import { environment } from 'environments/environment';
 import { IMultiSelectOption, IMultiSelectTexts, IMultiSelectSettings } from 'ngx-bootstrap-multiselect';
 import { GeoJsonObject } from 'geojson';
 import { ObservationReportsService } from 'app/services/observation-reports.service';
@@ -144,11 +145,15 @@ export class ObservationDetailComponent implements OnDestroy {
         zoom: this._mapView.zoom,
         minZoom: 2,
         layers: [
-          L.tileLayer('https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png', {
+          // Mapbox Static Tiles serves 512px tiles, hence tileSize/zoomOffset
+          L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/{z}/{x}/{y}{r}?access_token=${environment.MAPBOX_API_KEY}`, {
+            tileSize: 512,
+            zoomOffset: -1,
             maxZoom: 18,
             noWrap: true,
-            attribution: `&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>,
-              &copy;<a href="https://carto.com/attribution">CARTO</a>`
+            attribution: `&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a>
+              &copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>
+              <strong><a href="https://www.mapbox.com/map-feedback/" target="_blank">Improve this map</a></strong>`
           })
         ]
       };

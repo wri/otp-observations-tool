@@ -4,7 +4,8 @@
   "license": "MIT",
   "scripts": {
     "ng": "ng",
-    "postinstall": "patch-package",
+    "keys": "node script/write-keys.js",
+    "postinstall": "patch-package && yarn keys",
     "start": "ng serve",
     "start:e2e": "ng serve --configuration=e2e",
     "start:e2e-coverage": "ng run otp-observations-tool:serve-coverage",

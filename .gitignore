@@ -49,6 +49,7 @@ transifex/pending/
 
 # local env config
 src/environments/environment.local.ts
+src/environments/keys.ts
 
 # e2e coverage
 /e2e/.nyc_output
