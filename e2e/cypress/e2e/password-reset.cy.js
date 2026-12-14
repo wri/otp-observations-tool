@@ -1,4 +1,4 @@
-const LETTER_OPENER_ORIGIN = 'http://localhost:3000';
+const LETTER_OPENER_ORIGIN = Cypress.env('API_URL');
 
 describe('Password Reset', () => {
   beforeEach(() => {
@@ -13,8 +13,8 @@ describe('Password Reset', () => {
     it('user can reset its password', function () {
       // letter_opener runs on a different port, which is a separate origin since
       // Cypress stopped injecting document.domain, so it needs cy.origin()
-      cy.origin(LETTER_OPENER_ORIGIN, () => {
-        cy.visit('http://localhost:3000/admin/letter_opener');
+      cy.origin(LETTER_OPENER_ORIGIN, { args: LETTER_OPENER_ORIGIN }, (origin) => {
+        cy.visit(`${origin}/admin/letter_opener`);
         cy.get('a').contains('Clear').click();
       });
       cy.visit('/');
@@ -24,8 +24,8 @@ describe('Password Reset', () => {
       cy.expectToast(/If account exists for ngo@example.com, you will get/);
       // the callback runs in the other origin, so it cannot close over anything
       // from this scope; it yields the token back instead
-      cy.origin(LETTER_OPENER_ORIGIN, () => {
-        cy.visit('http://localhost:3000/admin/letter_opener');
+      cy.origin(LETTER_OPENER_ORIGIN, { args: LETTER_OPENER_ORIGIN }, (origin) => {
+        cy.visit(`${origin}/admin/letter_opener`);
         cy.get('a[target="mail"]').contains('ngo@example.com').click();
         cy.wait(1000); // wait to load frames
         cy.get('iframe#mail').then($mailIframe =>

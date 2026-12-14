@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const KEYS = ['MAPBOX_API_KEY'];
 const target = path.join(__dirname, '..', 'src', 'environments', 'keys.ts');

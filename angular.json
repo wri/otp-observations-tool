@@ -52,9 +52,6 @@
               "localforage",
               "leaflet",
               "proj4",
-              "a11y-dialog",
-              "date-fns/format",
-              "date-fns/parse",
               "qs"
             ],
             "stylePreprocessorOptions": {
@@ -141,7 +138,8 @@
           },
           "configurations": {
             "e2e": {
-              "buildTarget": "otp-observations-tool:build:e2e"
+              "buildTarget": "otp-observations-tool:build:e2e",
+              "port": 4201
             },
             "local": {
               "buildTarget": "otp-observations-tool:build:local"
@@ -198,9 +196,6 @@
               "localforage",
               "leaflet",
               "proj4",
-              "a11y-dialog",
-              "date-fns/format",
-              "date-fns/parse",
               "qs"
             ],
             "stylePreprocessorOptions": {
@@ -229,7 +224,8 @@
         "serve-coverage": {
           "builder": "@angular-builders/custom-webpack:dev-server",
           "options": {
-            "buildTarget": "otp-observations-tool:build-coverage"
+            "buildTarget": "otp-observations-tool:build-coverage",
+            "port": 4201
           }
         },
         "extract-i18n": {

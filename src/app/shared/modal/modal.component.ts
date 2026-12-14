@@ -1,17 +1,19 @@
-import { Component, Input, Output, EventEmitter, ElementRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import * as A11yDialog from 'a11y-dialog';
+import { Component, Input, Output, EventEmitter, ElementRef, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import A11yDialog from 'a11y-dialog';
 
 @Component({
   selector: 'otp-modal',
   templateUrl: 'modal.component.html',
   styleUrls: ['modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  standalone: false,
+  // a11y-dialog makes the host the dialog (role, aria-modal, aria-hidden); it just needs a name.
+  host: { '[attr.aria-label]': 'title' }
 })
 
-export class ModalComponent implements OnInit {
+export class ModalComponent implements OnInit, OnDestroy {
 
-  dialog: any;
+  dialog: A11yDialog;
   private _opened = false;
 
   @Input() title: string;
@@ -40,12 +42,22 @@ export class ModalComponent implements OnInit {
     // Left alone, the consumer's flag stays true, so the next `opened = true` isn't a
     // change and the modal never reopens. The guard keeps the closures we initiate
     // ourselves — where `opened` is already false — from emitting a second time.
-    this.dialog.on('hide', () => {
-      if (this._opened) {
-        this.close();
-      }
-    });
+    this.dialog.on('hide', this.onHide);
   }
+
+  ngOnDestroy(): void {
+    // Not destroy(): it swaps the host element for a clone. Hide (drops the focus/keydown
+    // listeners) and remove the document click listener the constructor added.
+    this.dialog.off('hide', this.onHide);
+    this.dialog.hide();
+    document.removeEventListener('click', this.dialog['handleTriggerClicks'], true);
+  }
+
+  private onHide = () => {
+    if (this._opened) {
+      this.close();
+    }
+  };
 
   close() {
     this.closed.emit();

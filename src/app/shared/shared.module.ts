@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { NavigationComponent } from 'app/shared/navigation/navigation.component';
 import { NavigationItemDirective } from 'app/shared/navigation/directives/item/item.directive';
@@ -21,7 +21,7 @@ import { NumberValidatorDirective } from 'app/directives/number.directive';
     CommonModule,
     FormsModule,
     RouterModule,
-    TranslateModule
+    TranslatePipe
   ],
   declarations: [
     NavigationComponent,
@@ -36,7 +36,7 @@ import { NumberValidatorDirective } from 'app/directives/number.directive';
     CommonModule,
     FormsModule,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     NavigationComponent,
     NavigationItemDirective,
     MaxTabletDirective,

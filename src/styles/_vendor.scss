@@ -1,12 +1,11 @@
-// Loaded with `as *` so our settings land in this module's global scope before Foundation
-// is imported: Foundation declares its own `$white: #fefefe !default` etc., and our values
-// have to already be defined for those defaults to back off. Dropping this silently
-// repaints Foundation's components in its own palette.
-@use 'src/settings.scss' as *;
+// Imported, not `@use`d, so our settings are true globals before Foundation loads: its
+// `$white: #fefefe !default` etc. back off, and Foundation partials that have their own
+// `@use` (e.g. components/_table since 6.9) only see real globals, not `as *` members.
+@import 'src/settings';
 
 // Foundation 6 and flatpickr predate the Sass module system: they rely on `@import`
 // leaking globals, and the sass-migrator refuses to convert them without rewriting
-// node_modules. Quarantining them here keeps the two unavoidable `@import`s in one
+// node_modules. Quarantining them here keeps the unavoidable `@import`s in one
 // place, and lets styles.scss be `@use`-only. This module is used first, so vendor
 // CSS is still emitted before ours and our overrides keep winning the cascade.
 @import 'foundation-sites/scss/foundation';
