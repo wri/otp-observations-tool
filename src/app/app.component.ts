@@ -41,12 +41,12 @@ export class AppComponent {
     const storedLang = localStorage.getItem('lang');
     if (storedLang && ACCEPTED_LOCALES.includes(storedLang)) {
       this.lang = storedLang;
-      this.translateService.setDefaultLang(storedLang);
+      this.translateService.setFallbackLang(storedLang);
       this.setHTMLLangAttribute();
     } else {
       this.lang = 'en';
       localStorage.setItem('lang', 'en');
-      this.translateService.setDefaultLang('en');
+      this.translateService.setFallbackLang('en');
       this.setHTMLLangAttribute();
     }
 

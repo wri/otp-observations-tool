@@ -127,13 +127,9 @@ export class OperatorDetailComponent implements OnInit {
         .then(() => {
           if (!this.operator) return;
 
-          let country = null;
-          if (this.operator.id) {
-            country = this.countries.find(c => c.id === this.operator.country.id);
-          } else {
-            country = this.countries[0];
-          }
-          this.country = country;
+          this.country = this.operator.id
+            ? this.countries.find(c => c.id === this.operator.country.id)
+            : this.countries[0];
         })
         .catch(err => console.error(err)); // TODO: visual feedback
     } else {

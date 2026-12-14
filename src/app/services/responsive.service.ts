@@ -2,7 +2,7 @@
 
 import { fromEvent as observableFromEvent, ReplaySubject } from 'rxjs';
 
-import {startWith, defaultIfEmpty, map, debounceTime} from 'rxjs/operators';
+import {startWith, map, debounceTime} from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 
 
@@ -22,7 +22,6 @@ export class ResponsiveService {
     observableFromEvent(window, 'resize').pipe(
       debounceTime(300),
       map(() => window.innerWidth),
-      defaultIfEmpty(),
       startWith(window.innerWidth), )
       .subscribe(width => this.resize$.next(width));
   }

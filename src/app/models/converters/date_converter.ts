@@ -1,12 +1,12 @@
-// Deep imports: the 'date-fns' barrel pulls all 164 modules into the eager bundle.
-import parse from 'date-fns/parse';
-import format from 'date-fns/format';
+// Deep imports: unoptimized (dev) builds would otherwise bundle the whole 'date-fns' barrel.
+import { parseISO } from 'date-fns/parseISO';
+import { format } from 'date-fns/format';
 import { PropertyConverter } from '@michalkotas/angular2-jsonapi';
 
 export class DateConverter implements PropertyConverter {
   mask(value: any) {
     if (typeof value === 'string') {
-      return parse(value);
+      return parseISO(value);
     } else {
       return value;
     }
@@ -16,6 +16,7 @@ export class DateConverter implements PropertyConverter {
     if (value === null) {
       return null;
     }
-    return format(value, 'YYYY-MM-DDTHH:mm:ssZ');
+    // Same output as date-fns 1's 'YYYY-MM-DDTHH:mm:ssZ', e.g. 2023-05-12T00:00:00+02:00.
+    return format(value, "yyyy-MM-dd'T'HH:mm:ssxxx");
   }
 }

@@ -27,10 +27,10 @@ import { NotificationsComponent } from 'app/shared/notifications/notifications.c
 import { ConfirmDialogComponent } from 'app/shared/confirm-dialog/confirm-dialog.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { ErrorHandler, Injectable, NgModule } from '@angular/core';
-import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ObservationsService } from 'app/services/observations.service';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { apiInterceptorProvider } from 'app/services/api-interceptor';
 
 import * as Sentry from '@sentry/browser'
@@ -45,10 +45,10 @@ Sentry.init({
     return environment.production ? 'production' : 'development';
   })(),
   integrations: [
-    // Re-exported by @sentry/browser since 7.120, so the separate @sentry/integrations
-    // dependency is no longer needed.
     Sentry.rewriteFramesIntegration(),
   ],
+  // SDK 11 collects cookies by default (GA/Hotjar IDs here); SDK 7 never sent them.
+  dataCollection: { cookies: false },
 })
 
 @Injectable()
@@ -58,10 +58,6 @@ export class SentryErrorHandler implements ErrorHandler {
     Sentry.captureException(error.originalError || error);
     console.error(error)
   }
-}
-
-export function createTranslateLoader(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/locale/', '.json');
 }
 
 @NgModule({
@@ -78,14 +74,7 @@ export function createTranslateLoader(http: HttpClient) {
   imports: [
     BrowserModule,
     SharedModule,
-    AppRoutingModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: (createTranslateLoader),
-        deps: [HttpClient]
-      }
-    })
+    AppRoutingModule
   ],
   // Services stay in the root injector so lazy modules share the same singletons.
   providers: [
@@ -112,7 +101,10 @@ export function createTranslateLoader(http: HttpClient) {
     { provide: ErrorHandler, useClass: SentryErrorHandler },
     // Replaces HttpClientModule, removed in v18. `withInterceptorsFromDi` keeps the
     // HTTP_INTERCEPTORS-based apiInterceptorProvider above working.
-    provideHttpClient(withXhr(), withInterceptorsFromDi())
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({ prefix: './assets/locale/', suffix: '.json' })
+    })
   ],
   bootstrap: [AppComponent]
 })

@@ -32,8 +32,8 @@ mv build dist
 
 if grep -q ^SENTRY .env; then
   echo "Uploading source maps to sentry"
-  yarn run sentry-cli sourcemaps inject ./dist
-  env $(grep ^SENTRY .env | xargs) yarn run sentry-cli sourcemaps upload ./dist
+  yarn run sentry sourcemap inject ./dist
+  env $(grep ^SENTRY .env | xargs) yarn run sentry sourcemap upload ./dist
 else
   echo "SENTRY ENV variables not found in .env file, skipping source maps upload"
 fi
