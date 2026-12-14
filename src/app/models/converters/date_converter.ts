@@ -1,6 +1,7 @@
 // Deep imports: unoptimized (dev) builds would otherwise bundle the whole 'date-fns' barrel.
 import { parseISO } from 'date-fns/parseISO';
 import { format } from 'date-fns/format';
+import { isValid } from 'date-fns/isValid';
 import { PropertyConverter } from '@michalkotas/angular2-jsonapi';
 
 export class DateConverter implements PropertyConverter {
@@ -13,7 +14,8 @@ export class DateConverter implements PropertyConverter {
   }
 
   unmask(value: any) {
-    if (value === null) {
+    // Runs on every assignment; format() throws on invalid dates like `new Date(undefined)`.
+    if (value === null || !isValid(value)) {
       return null;
     }
     // Same output as date-fns 1's 'YYYY-MM-DDTHH:mm:ssZ', e.g. 2023-05-12T00:00:00+02:00.

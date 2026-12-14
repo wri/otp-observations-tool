@@ -9,7 +9,7 @@ env:
   CONTACT_EMAIL: contact@example.com
   RESPONSIBLE_EMAIL: responsible@example.com
   FRONTEND_URL: http://localhost:4000
-  OBSERVATIONS_TOOL_URL: http://localhost:4200
+  OBSERVATIONS_TOOL_URL: http://localhost:4201
   CYPRESS_API_PATH: ../otp_api
   CYPRESS_RECORD_HAR: true
   ELECTRON_EXTRA_LAUNCH_ARGS: --remote-debugging-port=9222
@@ -185,19 +185,19 @@ jobs:
       - name: Setup API
         working-directory: otp_api
         env:
-          APP_URL: http://localhost:3000
+          APP_URL: http://localhost:3001
         run: |
           bin/rails e2e:setup ${{ steps.cache-api-precompiled-assets.outputs.cache-hit == 'true' && 'SKIP_ASSETS_RESET=true' || '' }}
 
       # `-b localhost` listens on 127.0.0.1 and ::1. Puma's default (0.0.0.0) is IPv4
       # only, and Node 17+ resolves localhost to ::1 first, so every request from
-      # Cypress and from the app failed with ECONNREFUSED ::1:3000.
+      # Cypress and from the app failed with ECONNREFUSED ::1:<port>.
       - name: Run API Server
         working-directory: otp_api
         env:
-          APP_URL: http://localhost:3000
+          APP_URL: http://localhost:3001
         run: |
-          bin/rails s -b localhost > log/e2e.log 2>&1 &
+          bin/rails s -b localhost -p 3001 > log/e2e.log 2>&1 &
 
       # Cypress's ~800 MB binary lives in ~/.cache/Cypress and nothing cached it.
       - name: Cache E2E Dependencies
@@ -216,7 +216,7 @@ jobs:
       - name: Wait for Observation Tool
         timeout-minutes: 5
         run: |
-          npx --yes wait-on -t 80000 http://localhost:4200 \
+          npx --yes wait-on -t 80000 http://localhost:4201 \
             || { echo '--- observation tool build log ---'; cat /tmp/observation-tool.log; exit 1; }
 
       # curl fails here only on connection errors, so any HTTP status counts as up.
@@ -224,11 +224,11 @@ jobs:
         timeout-minutes: 2
         run: |
           for _ in $(seq 1 60); do
-            curl -sS -m 5 -o /dev/null http://localhost:3000/observers && exit 0
+            curl -sS -m 5 -o /dev/null http://localhost:3001/observers && exit 0
             sleep 2
           done
-          echo '--- api unreachable on http://localhost:3000 ---'
-          ss -ltn | grep ':3000' || true
+          echo '--- api unreachable on http://localhost:3001 ---'
+          ss -ltn | grep ':3001' || true
           tail -50 otp_api/log/e2e.log
           exit 1
 
