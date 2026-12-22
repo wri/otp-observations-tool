@@ -1,5 +1,4 @@
 @use 'src/settings.scss';
-@use 'src/styles/mixins.scss';
 
 :host {
   display: block;
@@ -13,7 +12,8 @@
     list-style: none;
 
     li {
-      font-size: settings.$font-size-default;
+      font-size: settings.$font-size-medium;
+      font-weight: settings.$font-weight-medium;
       display: flex;
       height: 42px;
       flex-shrink: 0; // Required for the mobile
@@ -24,7 +24,6 @@
       @media screen and (max-width: settings.$break-mobile - 1px) {
         margin-right: 0;
       }
-      text-transform: uppercase;
 
       &:last-of-type {
         margin-right: 0;
@@ -32,17 +31,22 @@
 
       &.-active {
         position: relative;
-        font-weight: settings.$font-weight-bold;
 
         &:after {
           display: block;
           position: absolute;
           bottom: 0;
           left: 10px;
-          height: 6px;
+          height: 3px;
           width: calc(100% - 20px);
+          border-radius: 3px 3px 0 0;
           background-color: settings.$color-primary;
           content: '';
+        }
+
+        > a,
+        > button {
+          color: settings.$color-primary;
         }
       }
 
@@ -50,8 +54,13 @@
       > button {
         padding: 0 10px;
         cursor: pointer;
-        color: settings.$black;
+        color: settings.$text-muted;
         text-decoration: none;
+        transition: color .15s ease, background-color .15s ease;
+
+        &:hover {
+          color: settings.$black;
+        }
       }
     }
 
@@ -96,25 +105,38 @@
 
     &.-vertical {
       flex-direction: column;
+      gap: 2px;
       margin: 20px 0 0;
+      padding-right: 24px;
 
       li {
-        text-transform: none;
+        height: 40px;
+        margin-right: 0;
+        line-height: 40px;
         font-size: settings.$font-size-big;
 
+        > a,
+        > button {
+          flex: 1;
+          border-radius: settings.$radius;
+          color: settings.$dark-grey;
+          text-align: left;
+
+          &:hover {
+            background-color: rgba(settings.$black, .04);
+          }
+        }
+
         &.-active {
-          font-weight: settings.$font-weight-bold;
-
           &:after {
-            @include mixins.arrow(7px, 2px, settings.$black, right);
-
-            position: absolute;
-            top: calc(50% - 4px);
-            left: -8px;
-            background-color: transparent;
+            content: none;
           }
 
-          a { color: settings.$color-primary; }
+          > a,
+          > button {
+            color: settings.$color-primary;
+            background-color: settings.$color-primary-light;
+          }
         }
       }
     }

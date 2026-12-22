@@ -54,21 +54,26 @@
     select {
       margin-bottom: 0;
       padding: 0 35px 0 15px;
-      background: transparent;
+      background: settings.$white;
       border: 1px solid settings.$lighter-grey;
-      border-radius: 4px;
-      box-shadow: none;
-      font-size: settings.$font-size-default;
-      font-weight: bold;
+      border-radius: settings.$radius;
+      box-shadow: settings.$shadow-small;
+      font-size: settings.$font-size-medium;
+      font-weight: settings.$font-weight-medium;
       color: settings.$dark-grey;
+      cursor: pointer;
+
+      &:focus {
+        border-color: settings.$color-primary;
+        box-shadow: settings.$focus-ring;
+      }
     }
   }
 
   otp-modal {
     h2 {
-      margin-bottom: 10px;
-      font-size: settings.$font-size-huge;
-      font-weight: settings.$font-weight-thin;
+      margin-bottom: 16px;
+      font-size: 24px;
     }
 
     .filters-loader {
@@ -92,9 +97,9 @@
     }
 
     label {
-      font-size: settings.$font-size-default;
-      letter-spacing: .5px;
-      text-transform: uppercase;
+      margin-bottom: 4px;
+      font-size: settings.$font-size-medium;
+      font-weight: settings.$font-weight-medium;
     }
 
     .c-container {

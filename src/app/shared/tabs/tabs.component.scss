@@ -18,7 +18,7 @@
       left: 0;
       height: 1px;
       width: 100%;
-      background-color: #CCC;
+      background-color: settings.$border-color;
       content: '';
     }
 
@@ -38,7 +38,8 @@
       outline: none;
 
       &.active {
-        font-weight: settings.$font-weight-bold;
+        font-weight: settings.$font-weight-medium;
+        color: settings.$color-primary;
 
         &:after {
           display: block;
@@ -47,6 +48,7 @@
           left: 0;
           height: 3px;
           width: 100%;
+          border-radius: 3px 3px 0 0;
           background-color: settings.$color-primary;
           content: '';
         }

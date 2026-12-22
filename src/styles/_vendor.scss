@@ -3,6 +3,18 @@
 // `@use` (e.g. components/_table since 6.9) only see real globals, not `as *` members.
 @import 'src/settings';
 
+// Foundation form and callout overrides
+$input-border: 1px solid $lighter-grey;
+$input-border-focus: 1px solid $color-primary;
+$input-shadow: $shadow-small;
+$input-shadow-focus: $focus-ring;
+$input-radius: $radius;
+$input-transition: box-shadow .15s ease-in-out, border-color .15s ease-in-out;
+$input-background-disabled: #f1f2f4;
+$input-placeholder-color: #9aa0a6;
+$select-radius: $radius;
+$callout-radius: $radius;
+
 // Foundation 6 and flatpickr predate the Sass module system: they rely on `@import`
 // leaking globals, and the sass-migrator refuses to convert them without rewriting
 // node_modules. Quarantining them here keeps the unavoidable `@import`s in one

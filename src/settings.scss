@@ -10,9 +10,26 @@ $grey-2: #555;
 
 // APP COLORS
 $color-primary: #317a4b;
+$color-primary-light: #e9f2ec;
 $color-error: #bf2b2b;
 $color-danger: #bf2b2b;
 $color-warning: #e98300;
+
+// SURFACES
+$page-background: #f3f4f5;
+$border-color: #dfe2e6;
+$text-muted: #6b7178;
+
+// RADII
+$radius-small: 4px;
+$radius: 6px;
+$radius-large: 10px;
+
+// SHADOWS
+$shadow-small: 0 1px 2px rgba(16, 24, 40, .05);
+$shadow-card: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+$shadow-raised: 0 12px 32px rgba(16, 24, 40, .18);
+$focus-ring: 0 0 0 3px rgba($color-primary, .25);
 
 // FONT SIZES
 $font-size-small: 10px;

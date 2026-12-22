@@ -11,7 +11,8 @@
     left: 0;
     bottom: 0;
     right: 0;
-    background-color: rgba(#000, .5);
+    background-color: rgba(16, 24, 40, .5);
+    backdrop-filter: blur(2px);
     z-index: 2;
   }
 
@@ -23,7 +24,7 @@
     height: 100vh;
     padding: 10px;
     padding-bottom: settings.$action-bar-height;
-    background-color: settings.$lighter-grey-2;
+    background-color: settings.$white;
     z-index: 3;
 
     @media screen and (min-width: settings.$break-tablet) {
@@ -31,7 +32,9 @@
       left: 50%;
       height: auto;
       max-width: 620px;
-      padding: 50px;
+      padding: 40px;
+      border-radius: settings.$radius-large;
+      box-shadow: settings.$shadow-raised;
       transform: translate(-50%, -50%);
     }
 
@@ -45,13 +48,25 @@
     display: none;
 
     @media screen and (min-width: settings.$break-tablet) {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: absolute;
-      top: -40px;
-      right: 0px;
-      font-size: settings.$font-size-huge;
-      color: settings.$white;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 26px;
+      line-height: 1;
+      color: settings.$text-muted;
       cursor: pointer;
+      transition: background-color .15s ease, color .15s ease;
+
+      &:hover {
+        background-color: settings.$page-background;
+        color: settings.$black;
+      }
     }
   }
 }

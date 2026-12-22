@@ -10,13 +10,36 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: settings.$dark-grey;
-  background: settings.$light-grey;
+  background: settings.$page-background;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-weight: settings.$font-weight-default;
+  font-weight: settings.$font-weight-medium;
+  letter-spacing: -.01em;
   margin: 0;
   padding: 0;
+}
+
+a,
+button,
+[tabindex],
+[type='checkbox'],
+[type='radio'] {
+  &:focus-visible {
+    outline: 2px solid settings.$color-primary;
+    outline-offset: 2px;
+  }
+}
+
+[type='checkbox'],
+[type='radio'] {
+  accent-color: settings.$color-primary;
+}
+
+// Chevron in place of Foundation's triangle
+select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7178' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 12px 8px;
 }
 
 .row {

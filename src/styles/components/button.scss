@@ -1,19 +1,33 @@
 @use "sass:color";
 @use 'src/settings.scss';
+
+@mixin secondary-button {
+  border-color: settings.$lighter-grey;
+  color: settings.$dark-grey;
+  background: settings.$white;
+
+  &:hover,
+  &:focus {
+    border-color: color.adjust(settings.$lighter-grey, $lightness: -12%);
+    background: #f6f7f8;
+  }
+}
+
 .c-button {
   display: inline-block;
   text-align: center;
   line-height: 1;
   // <button> does not inherit the page font the way <a> does, and this class is used on both
   font-family: inherit;
-  font-size: settings.$font-size-default;
-  transition: all .1s linear;
+  font-size: settings.$font-size-medium;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
   align-items: center;
-  font-weight: bold;
-  border-radius: 4px;
-  padding: 12px 20px;
+  font-weight: settings.$font-weight-medium;
+  border-radius: settings.$radius;
+  padding: 12px 18px;
   border-width: 1px;
   border-style: solid;
+  box-shadow: settings.$shadow-small;
   text-decoration: none;
   cursor: pointer;
 
@@ -24,19 +38,13 @@
 
     &:hover,
     &:focus {
-      background: color.adjust(settings.$color-primary, $lightness: -10%);
+      border-color: color.adjust(settings.$color-primary, $lightness: -7%);
+      background: color.adjust(settings.$color-primary, $lightness: -7%);
     }
   }
 
   &.-secondary {
-    border-color: settings.$color-primary;
-    color: settings.$dark-grey;
-    background: transparent;
-
-    &:hover,
-    &:focus {
-      background: color.adjust(settings.$light-grey, $lightness: -10%);
-    }
+    @include secondary-button;
   }
 
   &.-danger {
@@ -46,7 +54,8 @@
 
     &:hover,
     &:focus {
-      background: color.adjust(settings.$color-danger, $lightness: -10%);
+      border-color: color.adjust(settings.$color-danger, $lightness: -7%);
+      background: color.adjust(settings.$color-danger, $lightness: -7%);
     }
   }
 
@@ -57,7 +66,8 @@
 
     &:hover,
     &:focus {
-      background: color.adjust(settings.$color-warning, $lightness: -10%);
+      border-color: color.adjust(settings.$color-warning, $lightness: -7%);
+      background: color.adjust(settings.$color-warning, $lightness: -7%);
     }
   }
 
@@ -65,6 +75,7 @@
   &.-disabled,
   &[disabled] {
     pointer-events: none;
-    opacity: .4;
+    opacity: .45;
+    box-shadow: none;
   }
 }

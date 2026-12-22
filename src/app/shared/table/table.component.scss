@@ -13,7 +13,7 @@
     width: 100%;
     height: calc(100% - 59px);
     background-color: settings.$white;
-    border-radius: 3px;
+    border-radius: settings.$radius-large;
     opacity: .7;
     z-index: 1;
 
@@ -43,10 +43,20 @@
   .table-container {
     max-width: 100%;
     overflow-x: auto;
+    background-color: settings.$white;
+    border: 1px solid settings.$border-color;
+    border-radius: settings.$radius-large;
+    box-shadow: settings.$shadow-card;
 
     &.-adjusted-to-screen-height {
       min-height: 500px;
       max-height: 80vh;
+
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
     }
   }
 
@@ -54,15 +64,17 @@
     display: flex;
     flex-wrap: wrap;
     margin-bottom: 25px;
-    padding: 5px 10px;
-    border: 1px solid settings.$lighter-grey;
-    border-radius: 4px;
+    padding: 10px 16px;
+    background-color: settings.$white;
+    border: 1px solid settings.$border-color;
+    border-radius: settings.$radius-large;
+    box-shadow: settings.$shadow-card;
 
     > p {
       flex-basis: 100%;
       margin: 0 0 5px;
       font-size: settings.$font-size-default;
-      font-weight: bold;
+      font-weight: settings.$font-weight-medium;
       color: settings.$dark-grey;
     }
 
@@ -82,14 +94,11 @@
 
   table {
     width: 100%;
+    margin: 0;
     font-size: settings.$font-size-default;
     color: settings.$grey-2;
     border-spacing: 0;
     border-collapse: separate;
-
-    @media screen and (min-width: settings.$break-tablet) {
-      padding-bottom: 15px;
-    }
 
     caption {
       display: none;
@@ -105,15 +114,16 @@
 
       th {
         position: relative;
-        padding: 5px 25px 5px 10px;
-        color: settings.$grey-2;
-        font-weight: settings.$font-weight-default;
+        height: 44px;
+        padding: 12px 25px 12px 10px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid settings.$border-color;
+        color: settings.$text-muted;
+        font-size: 12px;
+        font-weight: settings.$font-weight-medium;
+        text-align: left;
         text-transform: uppercase;
-        letter-spacing: .5px;
-        box-shadow: 0 1px 0 0 rgba(0, 0, 0, .05),
-                    0 2px 0 0 rgba(0, 0, 0, .03),
-                    0 3px 0 0 rgba(0, 0, 0, .03),
-                    0 4px 0 0 rgba(0, 0, 0, .03);
+        letter-spacing: .04em;
         white-space: nowrap;
         cursor: pointer;
 
@@ -148,10 +158,6 @@
     }
 
     tbody {
-      @media screen and (min-width: settings.$break-tablet) {
-        transform: translateY(15px);
-      }
-
       tr {
         display: flex;
         flex-direction: column;
@@ -162,38 +168,35 @@
           display: table-row;
         }
 
+        & + tr {
+          border-top: 1px solid settings.$border-color;
+        }
+
         td {
           display: flex;
           align-items: stretch;
-          padding: 5px 10px;
+          padding: 5px 16px;
           vertical-align: top;
-          border-left: 1px solid settings.$lighter-grey;
-          border-right: 1px solid settings.$lighter-grey;
+          transition: background-color .15s ease;
 
           @media screen and (min-width: settings.$break-tablet) {
             display: table-cell;
-            padding: 20px 10px;
-            border-left: 0;
-            border-right: 0;
-            border-bottom: 1px solid rgba(settings.$lighter-grey, .5);
+            padding: 16px 10px;
+            border-bottom: 1px solid settings.$border-color;
           }
 
           &:first-of-type {
-            padding-top: 20px;
+            padding-top: 16px;
 
             @media screen and (min-width: settings.$break-tablet) {
-              border-left: 1px solid settings.$lighter-grey;
               padding-left: 20px;
             }
           }
 
           &:last-of-type {
-            padding-bottom: 20px;
-            border-bottom: 1px solid settings.$lighter-grey;
+            padding-bottom: 16px;
 
             @media screen and (min-width: settings.$break-tablet) {
-              border-bottom: 1px solid rgba(settings.$lighter-grey, .5);
-              border-right: 1px solid settings.$lighter-grey;
               padding-right: 20px;
             }
           }
@@ -213,9 +216,10 @@
             flex-shrink: 0;
             margin-right: 10px;
             text-align: right;
-            color: rgba(settings.$grey-2, .5);
+            color: settings.$text-muted;
+            font-size: 12px;
             text-transform: uppercase;
-            letter-spacing: .5px;
+            letter-spacing: .04em;
 
             @media screen and (min-width: settings.$break-tablet) {
               display: none;
@@ -223,36 +227,13 @@
           }
         }
 
-        &:first-of-type td {
-          &:first-of-type {
-            border-top: 1px solid settings.$lighter-grey;
-            border-top-left-radius: 3px;
-            border-top-right-radius: 3px;
+        @media screen and (min-width: settings.$break-tablet) {
+          &:hover td:not(.-highlight) {
+            background-color: #fafbfb;
           }
 
-          @media screen and (min-width: settings.$break-tablet) {
-            border-top: 1px solid settings.$lighter-grey;
-
-            &:first-of-type {
-              border-top-left-radius: 3px;
-              border-top-right-radius: 0;
-            }
-
-            &:last-of-type { border-top-right-radius: 3px; }
-          }
-        }
-
-        &:last-of-type td {
-          &:last-of-type {
-            border-bottom: 1px solid settings.$lighter-grey;
-            border-bottom-left-radius: 3px;
-            border-bottom-right-radius: 3px;
-          }
-
-          @media screen and (min-width: settings.$break-tablet) {
-            border-bottom: 1px solid settings.$lighter-grey;
-            &:first-of-type { border-bottom-left-radius: 3px; }
-            &:last-of-type { border-bottom-right-radius: 3px; }
+          &:last-of-type td {
+            border-bottom: 0;
           }
         }
       }
@@ -268,6 +249,11 @@
           width: 15px;
           height: 15px;
           fill: rgba(settings.$black, .5);
+          transition: fill .15s ease;
+        }
+
+        &:hover svg {
+          fill: settings.$color-primary;
         }
       }
     }
@@ -275,8 +261,10 @@
 
   .paginator {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-top: 20px;
 
     ul {
@@ -287,34 +275,33 @@
 
       li {
         display: block;
-        margin-right: 10px;
-        color: rgba(settings.$dark-grey, .5);
+        min-width: 32px;
+        margin-right: 4px;
+        line-height: 32px;
+        text-align: center;
+        color: settings.$text-muted;
 
         &:last-of-type { margin-right: 0; }
 
         button {
-          padding: 0 2px;
-          color: rgba(settings.$dark-grey, .5);
+          width: 100%;
+          height: 32px;
+          padding: 0 6px;
+          border-radius: settings.$radius;
+          color: settings.$text-muted;
           cursor: pointer;
-        }
+          transition: background-color .15s ease, color .15s ease;
 
-        &.-active {
-          position: relative;
-          color: settings.$dark-grey;
-
-          button {
+          &:hover {
+            background-color: rgba(settings.$black, .05);
             color: settings.$dark-grey;
           }
+        }
 
-          &::after {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background-color: settings.$color-primary;
-            content: '';
-          }
+        &.-active button {
+          background-color: settings.$color-primary-light;
+          color: settings.$color-primary;
+          font-weight: settings.$font-weight-medium;
         }
       }
     }
@@ -324,6 +311,7 @@
       align-items: center;
 
       select {
+        width: auto;
         margin-right: 10px;
         margin-bottom: 0;
       }
@@ -335,6 +323,7 @@
 
     .buttons-container {
       display: flex;
+      margin-left: auto;
 
       button:first-of-type {
         margin-right: 10px;

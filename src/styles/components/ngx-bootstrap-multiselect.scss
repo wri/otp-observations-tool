@@ -2,6 +2,8 @@
 // The styles are based on the styles of the
 // select elements
 // FIXME:
+@use 'src/settings.scss';
+
 ngx-bootstrap-multiselect {
   display: block;
   width: 100%;
@@ -10,21 +12,22 @@ ngx-bootstrap-multiselect {
   .dropdown {
     width: 100%;
     height: 2.4375rem;
-    border: 1px solid #cacaca;
-    border-radius: 0;
+    border: 1px solid settings.$lighter-grey;
+    border-radius: settings.$radius;
     background-color: #ffffff;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' version='1.1' width='32' height='24' viewBox='0 0 32 24'><polygon points='0,0 32,0 16,24' style='fill: rgb%28138, 138, 138%29'></polygon></svg>");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7178' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-origin: content-box;
     background-position: right .5rem center;
     background-repeat: no-repeat;
-    background-size: 9px 6px;
-    transition: box-shadow 0.5s, border-color 0.25s ease-in-out;
+    background-size: 12px 8px;
+    box-shadow: settings.$shadow-small;
+    transition: box-shadow .15s ease-in-out, border-color .15s ease-in-out;
     color: #0a0a0a;
 
     &.open {
       outline: none;
-      border: 1px solid #8a8a8a;
-      box-shadow: 0 0 5px #cacaca;
+      border: 1px solid settings.$color-primary;
+      box-shadow: settings.$focus-ring;
     }
 
     > button {
@@ -38,7 +41,8 @@ ngx-bootstrap-multiselect {
       }
 
       &[disabled] {
-        background-color: #e6e6e6;
+        border-radius: settings.$radius;
+        background-color: #f1f2f4;
         color: inherit;
         cursor: not-allowed;
       }
@@ -48,13 +52,14 @@ ngx-bootstrap-multiselect {
       width: 100%;
       max-height: 200px;
       position: absolute;
-      top: calc(100% - 1px); // 1px due to the border
+      top: calc(100% + 4px);
       left: 0;
       margin: 0;
       padding: 0.5rem;
       background-color: #ffffff;
-      border: 1px solid #8a8a8a;
-      box-shadow: 0 0 5px #cacaca;
+      border: 1px solid settings.$border-color;
+      border-radius: settings.$radius;
+      box-shadow: settings.$shadow-raised;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 2;
@@ -65,8 +70,15 @@ ngx-bootstrap-multiselect {
       .dropdown-item,
       .dropdown-item a {
         display: block;
+        padding: 4px 6px;
+        border-radius: settings.$radius-small;
         color: #0a0a0a;
         text-decoration: none;
+        cursor: pointer;
+
+        &:hover {
+          background-color: settings.$page-background;
+        }
 
         [type="checkbox"] {
           margin-right: 0.5rem;

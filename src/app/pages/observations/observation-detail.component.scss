@@ -39,7 +39,7 @@
     height: 200px;
     width: 100%;
     margin-bottom: 15px;
-    border-radius: 3px;
+    border-radius: settings.$radius;
     z-index: 1; // Needed for the border-radius to apply
 
     @media screen and (min-width: settings.$break-tablet) {
@@ -57,8 +57,9 @@
 
   .documents-list {
     padding: 0;
-    border-top: 1px solid settings.$lighter-grey;
-    border-bottom: 1px solid settings.$lighter-grey;
+    background-color: settings.$white;
+    border: 1px solid settings.$border-color;
+    border-radius: settings.$radius;
     max-height: 400px;
     overflow: auto;
 
@@ -84,7 +85,7 @@
       padding: 5px 10px;
 
       &:not(:last-of-type) {
-        border-bottom: 1px solid settings.$lighter-grey;
+        border-bottom: 1px solid settings.$border-color;
       }
 
       .title {

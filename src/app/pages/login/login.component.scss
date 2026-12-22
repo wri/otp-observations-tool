@@ -21,6 +21,23 @@
     margin: 0 auto;
     max-width: 400px;
 
+    @media screen and (min-width: settings.$break-tablet) {
+      max-width: 448px;
+      padding: 32px 24px;
+      background-color: settings.$white;
+      border: 1px solid settings.$border-color;
+      border-radius: settings.$radius-large;
+      box-shadow: settings.$shadow-card;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+    }
+
+    .c-button-container {
+      margin-bottom: 0;
+    }
+
     a {
       color: settings.$color-primary;
       text-decoration: underline;
@@ -31,6 +48,7 @@
       margin-bottom: 20px;
       padding: 10px 15px;
       border-left: 3px solid;
+      border-radius: settings.$radius-small;
 
       &.-success {
         border-left-color: settings.$color-primary;

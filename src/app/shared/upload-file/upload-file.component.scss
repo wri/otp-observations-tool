@@ -44,7 +44,8 @@
       }
 
       background-color: settings.$white;
-      border: 1px solid settings.$lighter-grey;
+      border: 1px solid settings.$border-color;
+      border-radius: settings.$radius-large;
       height: 350px;
       width: 100%;
 

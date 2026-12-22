@@ -6,9 +6,10 @@
   // for instance) - a <label> there would be a false association for screen readers.
   label,
   .form-label {
-    font-size: settings.$font-size-default;
-    font-weight: settings.$font-weight-default;
-    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-size: settings.$font-size-medium;
+    font-weight: settings.$font-weight-medium;
+    line-height: 1.5;
   }
 
   .help-text {

@@ -10,8 +10,9 @@
   width: 100%;
   height: (settings.$action-bar-height + 1px);
   z-index: 1;
-  border-top: 1px solid settings.$lighter-grey;
+  border-top: 1px solid settings.$border-color;
   background: settings.$white;
+  box-shadow: 0 -4px 12px rgba(16, 24, 40, .06);
 
   ::ng-deep .c-button {
     margin: 0 10px 0 0;

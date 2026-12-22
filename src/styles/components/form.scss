@@ -3,15 +3,25 @@
 @use 'src/settings.scss';
 // $grid-column-gutter is Foundation's, re-exported through the vendor module
 @use 'src/styles/vendor';
+@use 'src/styles/components/button';
+
+@mixin label {
+  margin-bottom: 4px;
+  font-size: settings.$font-size-medium;
+  font-weight: settings.$font-weight-medium;
+  line-height: 1.5;
+  color: settings.$dark-grey;
+}
 
 .c-form {
   .form-container {
 
     @media screen and (min-width: settings.$break-tablet) {
-      padding: 20px;
-      background-color: settings.$lighter-grey-2;
-      border-radius: 2px;
-      border: 1px solid settings.$lighter-grey;
+      padding: 24px;
+      background-color: settings.$white;
+      border-radius: settings.$radius-large;
+      border: 1px solid settings.$border-color;
+      box-shadow: settings.$shadow-card;
     }
 
     .form-group,
@@ -28,6 +38,7 @@
         label {
           &::after {
             content: ' *';
+            color: settings.$color-error;
           }
         }
       }
@@ -53,7 +64,7 @@
           }
 
           label {
-            text-transform: unset;
+            font-weight: settings.$font-weight-default;
             display: flex;
             align-items: baseline;
             gap: 8px;
@@ -66,9 +77,7 @@
       }
 
       label {
-        font-size: settings.$font-size-default;
-        font-weight: settings.$font-weight-default;
-        text-transform: uppercase;
+        @include label;
         max-width: calc(100% - 45px);
         vertical-align: top;
       }
@@ -84,28 +93,18 @@
       }
 
       input[type="file"] {
-        &::-webkit-file-upload-button {
-          display: inline-block;
-          text-align: center;
+        &::file-selector-button {
+          margin-right: 12px;
+          padding: 10px 16px;
+          border: 1px solid;
+          border-radius: settings.$radius;
+          font-family: inherit;
+          font-size: settings.$font-size-medium;
+          font-weight: settings.$font-weight-medium;
           line-height: 1;
-          font-size: settings.$font-size-default;
-          transition: all .1s linear;
-          align-items: center;
-          font-weight: bold;
-          border-radius: 4px;
-          padding: 12px 20px;
-          border-width: 1px;
-          border-style: solid;
-          border-color: settings.$color-primary;
-          text-decoration: none;
+          transition: background-color .15s ease, border-color .15s ease;
           cursor: pointer;
-          color: settings.$dark-grey;
-          background: transparent;
-
-          &:hover,
-          &:focus {
-            background: color.adjust(settings.$light-grey, $lightness: -10%);
-          }
+          @include button.secondary-button;
         }
       }
 
@@ -130,8 +129,7 @@
         label {
           flex-shrink: 0;
           margin-right: 20px;
-          font-size: 0.875rem;
-          text-transform: none;
+          margin-bottom: 0;
         }
       }
     }
@@ -147,6 +145,7 @@
         legend {
           &::after {
             content: ' *';
+            color: settings.$color-error;
           }
         }
       }
@@ -156,14 +155,14 @@
       }
 
       legend {
-        font-size: settings.$font-size-default;
-        font-weight: settings.$font-weight-default;
-        text-transform: uppercase;
+        @include label;
       }
 
       .fieldset-container {
         padding: 10px;
-        border: 1px solid settings.$lighter-grey;
+        background-color: #fafbfb;
+        border: 1px solid settings.$border-color;
+        border-radius: settings.$radius;
 
         @media screen and (min-width: settings.$break-tablet) {
           padding: 20px;
@@ -173,7 +172,7 @@
       .fieldset-description {
         margin: 0 0 20px;
         padding-bottom: 5px;
-        border-bottom: 1px solid settings.$lighter-grey;
+        border-bottom: 1px solid settings.$border-color;
       }
 
       // We remove the paddings on each side of the row
@@ -184,7 +183,7 @@
           padding-right: 0;
           padding-bottom: 15px;
           // We assume only two columns will be used
-          border-bottom: 1px solid settings.$lighter-grey;
+          border-bottom: 1px solid settings.$border-color;
         }
 
         > div:last-of-type {
@@ -200,7 +199,7 @@
             padding-bottom: 0;
             // We assume only two columns will be used
             border-bottom: 0;
-            border-right: 1px solid settings.$lighter-grey;
+            border-right: 1px solid settings.$border-color;
           }
 
           > div:last-of-type {

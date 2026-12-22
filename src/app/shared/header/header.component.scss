@@ -3,7 +3,8 @@
 :host {
   display: block;
   background: settings.$white;
-  border-bottom: 1px solid settings.$lighter-grey;
+  border-bottom: 1px solid settings.$border-color;
+  box-shadow: settings.$shadow-small;
 
   .menu {
     display: flex;
@@ -31,15 +32,15 @@
         }
 
         a,
-        a:hover {
+        button {
           color: settings.$black;
           text-decoration: none;
-        }
-
-        button,
-        button:active {
-          color: settings.$black;
           cursor: pointer;
+          transition: color .15s ease;
+
+          &:hover {
+            color: settings.$color-primary;
+          }
         }
 
         select {
@@ -50,10 +51,11 @@
 
     select {
       margin: 0;
-      padding: 0 10px 0 0;
+      padding: 0 16px 0 0;
       border: 0;
       box-shadow: none;
-      background-position: right -10px center;
+      background-position: right -16px center;
+      cursor: pointer;
     }
 
     .subtitle {
