@@ -55,6 +55,39 @@
     margin-top: 10px;
   }
 
+  // Read-only label/value pairs
+  .details-list {
+    margin: 16px 0 0;
+    font-size: settings.$font-size-medium;
+    line-height: 1.5;
+
+    > div {
+      padding: 8px 0;
+      border-top: 1px solid settings.$border-color;
+
+      @media screen and (min-width: settings.$break-tablet) {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 20px;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+
+    dt {
+      font-weight: settings.$font-weight-default;
+      color: settings.$text-muted;
+    }
+
+    dd {
+      margin: 0;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+  }
+
   .documents-list {
     padding: 0;
     background-color: settings.$white;

@@ -86,6 +86,7 @@ describe('Observations', () => {
     cy.get('#litigation_status').should('have.value', 'Litigation status example');
 
     cy.expectSelectedOption('law_field', 'Exploitation par autorisation');
+    cy.get('[data-test-id="law-details"]').should('contain', 'Article 55 (1)').and('contain', '50,000');
 
     cy.get('#last_modification_by').should('have.value', 'NGO Manager');
 

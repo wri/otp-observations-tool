@@ -1487,6 +1487,10 @@ export class ObservationDetailComponent implements OnDestroy {
     this.law = this.laws.find(x => x.id === options[0]);
   }
 
+  formatNumber(value: number): string {
+    return value == null ? '–' : value.toLocaleString(this.uiLocale.replace('_', '-'));
+  }
+
   onChangeOperatorsOptions(options: string[]) {
     this.operatorChoice = this.operators.find(x => x.id === options[0]);
   }
