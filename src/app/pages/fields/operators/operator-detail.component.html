@@ -34,7 +34,7 @@
       <div class="form-group -required">
         <label for="type_field">{{'Type' | translate}}</label>
         <select id="type_field" name="type_field" [(ngModel)]="operator['operator-type']" #type_field="ngModel" [disabled]="!canEdit()" required>
-          <option disabled value="">{{'Select an operator type' | translate}}</option>
+          <option disabled [ngValue]="undefined">{{'Select an operator type' | translate}}</option>
           @for (type of objectKeys(operatorTypeOptions); track type) {
             <option [ngValue]="operatorTypeOptions[type]">{{ type }}</option>
           }

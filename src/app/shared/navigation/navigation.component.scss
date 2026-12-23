@@ -12,8 +12,9 @@
     list-style: none;
 
     li {
-      font-size: settings.$font-size-medium;
+      font-size: settings.$font-size-default;
       font-weight: settings.$font-weight-medium;
+      text-transform: uppercase;
       display: flex;
       height: 42px;
       flex-shrink: 0; // Required for the mobile
@@ -114,6 +115,7 @@
         margin-right: 0;
         line-height: 40px;
         font-size: settings.$font-size-big;
+        text-transform: none;
 
         > a,
         > button {
