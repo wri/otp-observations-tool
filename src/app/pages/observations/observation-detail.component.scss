@@ -76,6 +76,16 @@
       }
     }
 
+    // Nothing above to separate it from
+    &:first-child {
+      margin-top: 0;
+
+      > div:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+    }
+
     dt {
       font-weight: settings.$font-weight-default;
       color: settings.$text-muted;
@@ -83,8 +93,14 @@
 
     dd {
       margin: 0;
-      white-space: pre-line;
+      white-space: pre-line; // Some legal texts have line breaks
       overflow-wrap: anywhere;
+    }
+
+    .note {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: settings.$text-muted;
     }
   }
 

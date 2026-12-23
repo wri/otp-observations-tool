@@ -844,6 +844,13 @@ export class ObservationDetailComponent implements OnDestroy {
     }
   }
 
+  get additionalObserversNames(): string {
+    return this.additionalObserversOptions
+      .filter(o => this._additionalObserversSelection.includes(o.id))
+      .map(o => o.name)
+      .join(', ');
+  }
+
   get isReportChosen() {
     return this.reportChoice || (this.report.attachment && this.report.title && this.report['publication-date']);
   }
@@ -1090,10 +1097,10 @@ export class ObservationDetailComponent implements OnDestroy {
       sort: 'title',
       filter: { observer_id: this.authService.userObserverId },
       include: 'observers',
-      // title for the options, attachment for the download link, publication-date to spot a
-      // report already filed for the same date, and observers because we include them
+      // title for the options, publication-date also to spot a report already filed for the
+      // same date, the rest for the details of the chosen report
       fields: {
-        'observation-reports': 'title,attachment,publication-date,observers',
+        'observation-reports': 'title,attachment,publication-date,mission-type,observers',
         observers: 'name'
       }
     }).then(reports => this.reports = reports)
@@ -1151,10 +1158,6 @@ export class ObservationDetailComponent implements OnDestroy {
       this.georeferencedPhoto.isUsed = false;
       this.currentEvidenceTab = this.evidenceTabs[0];
     }
-  }
-
-  private canChangeMonitors(): boolean {
-    return !this.reportChoice;
   }
 
   private saveAsDraftObservation(): void {
@@ -1431,7 +1434,7 @@ export class ObservationDetailComponent implements OnDestroy {
     }
 
     if (updateReport) {
-      this.reportChoice = this.reports.find(r => r.id === event.target.value);
+      this.reportChoice = this.reports.find(r => r.id === event.target.value) || null;
     } else {
       selectElement.value = this.reportChoice.id;  // back to previous value
     }

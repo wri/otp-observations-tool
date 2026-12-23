@@ -16,7 +16,7 @@ describe('Observations', () => {
     cy.get('select#report_field').select('Rapport 13 OGF');
     cy.get('select#country_id').select('Cameroon');
     cy.selectOption('operator_id', 'CFC');
-    cy.expectSelectedOption('additional_observers', ['OCEAN', 'RENOI']); // from selected report
+    cy.get('[data-test-id="report-details"]').should('contain', 'OCEAN').and('contain', 'RENOI'); // from selected report
     cy.selectOption('relevant_operators', ['LOREMA', 'SAB']);
     cy.get('select[name=subcategory_id]').select('Overharvesting');
     cy.chooseOption('Did this observation occur at a physical place?', 'NO');
@@ -67,7 +67,7 @@ describe('Observations', () => {
       observationId = value;
     });
     cy.expectSelectedOption('operator_id', 'CFC');
-    cy.expectSelectedOption('additional_observers', ['OCEAN', 'RENOI']);
+    cy.get('[data-test-id="report-details"]').should('contain', 'OCEAN').and('contain', 'RENOI');
     cy.expectSelectedOption('relevant_operators', ['LOREMA', 'SAB']);
     cy.get('select[name=subcategory_id]').find('option').contains('Overharvesting').should('be.selected');
 
@@ -88,7 +88,7 @@ describe('Observations', () => {
     cy.expectSelectedOption('law_field', 'Exploitation par autorisation');
     cy.get('[data-test-id="law-details"]').should('contain', 'Article 55 (1)').and('contain', '50,000');
 
-    cy.get('#last_modification_by').should('have.value', 'NGO Manager');
+    cy.get('[data-test-id="metadata"]').should('contain', 'NGO Manager');
 
     cy.get('button').contains('Submit for review').click();
     cy.confirmDialog(/The observation will be submitted for revision. Do you want to continue/);
@@ -190,7 +190,7 @@ describe('Observations', () => {
 
     cy.get('select#observation_type').find('option').contains('Governance').should('be.selected');
     cy.get('select#report_field').find('option').contains('New uploaded report').should('be.selected');
-    cy.expectSelectedOption('additional_observers', ['CADDE', 'CAGDF']);
+    cy.get('[data-test-id="report-details"]').should('contain', 'CADDE').and('contain', 'CAGDF');
     let observationId;
     cy.get('#id_field').invoke('val').then((value) => {
       observationId = value;
@@ -207,7 +207,7 @@ describe('Observations', () => {
     cy.expectChosenOption('Severity', 'No enforcement mission required undertaken');
     cy.get('#action_taken').should('have.value', 'Actions taken by government');
     cy.get('#concern_opinion').should('have.value', 'Here are some comments');
-    cy.get('#last_modification_by').should('have.value', 'NGO Manager');
+    cy.get('[data-test-id="metadata"]').should('contain', 'NGO Manager');
 
     cy.get('button').contains('Submit for review').click();
     cy.confirmDialog(/The observation will be submitted for revision. Do you want to continue/);

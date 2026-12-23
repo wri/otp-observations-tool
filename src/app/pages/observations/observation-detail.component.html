@@ -202,12 +202,7 @@
               {{ 'You can upload a new report or select an existing one from the list.' | translate }}
             </p>
           </div>
-          @if (reportChoice) {
-            <div class="form-group">
-              <span class="form-label">{{'Current file' | translate}}</span>
-              <a href="{{reportChoice.attachment.url}}" target="_blank" download>{{'Download file' | translate}}</a>
-            </div>
-          } @else if (!isDisabled()) {
+          @if (!reportChoice && !isDisabled()) {
             <!-- File -->
             <div class="form-group">
               <label for="report_file">{{'File' | translate}}</label>
@@ -251,35 +246,90 @@
                 <div class="help-text">{{'Please select a mission type' | translate}}</div>
               }
             </div>
-          }
-          <!-- Current monitor -->
-          <div class="form-group">
-            <label for="monitor">{{'Monitor' | translate}}</label>
-            <input id="monitor" type="text" class="form-control" [value]="currentContextObserver && currentContextObserver.name" disabled />
-          </div>
-          <!-- 4. Additional monitors -->
-          <div class="form-group">
-            <label for="additional_observers">{{'Additional monitors' | translate}}</label>
-            <ngx-bootstrap-multiselect
-              [texts]="multiSelectTexts"
-              [options]="additionalObserversOptions"
-              [settings]="additionalObserversSelectSettings"
-              [(ngModel)]="_additionalObserversSelection"
-              (ngModelChange)="onChangeAdditionalObserversOptions($event)"
-              name="additional_observers" id="additional_observers"
-              [disabled]="isDisabled() || !canChangeMonitors()">
-            </ngx-bootstrap-multiselect>
-            <p class="note">
-              {{ 'observation.additionalMonitors.note' | translate }}
-            </p>
-            @if (!canChangeMonitors()) {
+            <!-- Current monitor -->
+            <div class="form-group">
+              <span class="form-label">{{'Monitor' | translate}}</span>
+              {{ currentContextObserver?.name || '–' }}
+            </div>
+            <!-- Additional monitors -->
+            <div class="form-group">
+              <label for="additional_observers">{{'Additional monitors' | translate}}</label>
+              <ngx-bootstrap-multiselect
+                [texts]="multiSelectTexts"
+                [options]="additionalObserversOptions"
+                [settings]="additionalObserversSelectSettings"
+                [(ngModel)]="_additionalObserversSelection"
+                (ngModelChange)="onChangeAdditionalObserversOptions($event)"
+                name="additional_observers" id="additional_observers">
+              </ngx-bootstrap-multiselect>
               <p class="note">
-                {{ 'observation.additionalMonitors.disabled.note' | translate }}
+                {{ 'observation.additionalMonitors.note' | translate }}
               </p>
-            }
-          </div>
+            </div>
+          } @else {
+            <dl class="details-list" data-test-id="report-details">
+              @if (reportChoice) {
+                <div>
+                  <dt>{{'File' | translate}}</dt>
+                  <dd><a href="{{reportChoice.attachment.url}}" target="_blank" download>{{'Download file' | translate}}</a></dd>
+                </div>
+                <div>
+                  <dt>{{'Publication date' | translate}}</dt>
+                  <dd>
+                    @if (reportChoice['publication-date']) {
+                      <otp-formatted-date [date]="reportChoice['publication-date']"></otp-formatted-date>
+                    } @else {
+                      –
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{'Mission Type' | translate}}</dt>
+                  <dd>{{ reportChoice['mission-type'] ? (reportChoice['mission-type'] | translate) : '–' }}</dd>
+                </div>
+              }
+              <div>
+                <dt>{{'Monitor' | translate}}</dt>
+                <dd>{{ currentContextObserver?.name || '–' }}</dd>
+              </div>
+              <div>
+                <dt>{{'Additional monitors' | translate}}</dt>
+                <dd>
+                  {{ additionalObserversNames || '–' }}
+                  @if (!isDisabled()) {
+                    <p class="note">{{ 'observation.additionalMonitors.disabled.note' | translate }}</p>
+                  }
+                </dd>
+              </div>
+            </dl>
+          }
         </div>
       </fieldset>
+    </ng-template>
+    <ng-template #metadataTemplate>
+      @if (observation && !isCopied) {
+        <fieldset>
+          <legend>{{'Metadata' | translate}}</legend>
+          <div class="fieldset-container">
+            <dl class="details-list" data-test-id="metadata">
+              <div>
+                <dt>{{'Last modification by' | translate}}</dt>
+                <dd>{{ observation['modified-user']?.name || '–' }}</dd>
+              </div>
+              <div>
+                <dt>{{'Last modified on' | translate}}</dt>
+                <dd>
+                  @if (observation['updated-at']) {
+                    <otp-formatted-date [date]="observation['updated-at']"></otp-formatted-date>
+                  } @else {
+                    –
+                  }
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </fieldset>
+      }
     </ng-template>
     <ng-template #evidenceTemplate>
       <fieldset #evidenceBlock>
@@ -850,23 +900,7 @@
           </div>
         </fieldset>
         <!-- 18. Metadata -->
-        @if (observation && !isCopied) {
-          <fieldset>
-            <legend>{{'Metadata' | translate}}</legend>
-            <div class="fieldset-container">
-              <!-- 18.1. Last modification by -->
-              <div class="form-group">
-                <label for="last_modification_by">{{'Last modification by' | translate}}</label>
-                <input id="last_modification_by" type="text" class="form-control" name="last_modification_by" [ngModel]="observation['modified-user'] && observation['modified-user'].name" (ngModelChange)="observation['modified-user'] && (observation['modified-user'].name = $event)" #last_modification_by="ngModel" disabled />
-              </div>
-              <!-- 18.1. Last modified on -->
-              <div class="form-group">
-                <label for="last_modified_on">{{'Last modified on' | translate}}</label>
-                <otp-datepicker [id]="'last_modified_on'" [name]="'last_modified_on'" [(ngModel)]="observation['updated-at']" #last_modified_on="ngModel" disabled></otp-datepicker>
-              </div>
-            </div>
-          </fieldset>
-        }
+        <ng-container *ngTemplateOutlet="metadataTemplate"></ng-container>
       </div>
     } @else if (type === 'government') {
       <div class="form-container">
@@ -1002,23 +1036,7 @@
           </p>
         </div>
         <!-- 13. Metadata -->
-        @if (observation) {
-          <fieldset>
-            <legend>{{'Metadata' | translate}}</legend>
-            <div class="fieldset-container">
-              <!-- 13.1. Last modification by -->
-              <div class="form-group">
-                <label for="last_modification_by">{{'Last modification by' | translate}}</label>
-                <input id="last_modification_by" type="text" class="form-control" name="last_modification_by" [ngModel]="observation['modified-user'] && observation['modified-user'].name" (ngModelChange)="observation['modified-user'] && (observation['modified-user'].name = $event)" #last_modification_by="ngModel" disabled />
-              </div>
-              <!-- 13.1. Last modified on -->
-              <div class="form-group">
-                <label for="last_modified_on">{{'Last modified on' | translate}}</label>
-                <otp-datepicker [id]="'last_modified_on'" [name]="'last_modified_on'" [(ngModel)]="observation['updated-at']" #last_modified_on="ngModel" disabled></otp-datepicker>
-              </div>
-            </div>
-          </fieldset>
-        }
+        <ng-container *ngTemplateOutlet="metadataTemplate"></ng-container>
       </div>
     }
     <ng-container [ngTemplateOutlet]="errorsTemplate" [ngTemplateOutletContext]="{ containerClass: 'with-top-margin' }">
