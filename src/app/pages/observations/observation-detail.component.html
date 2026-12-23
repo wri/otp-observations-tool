@@ -533,7 +533,7 @@
           }
           @if (!isDisabled()) {
             <div class="note">
-              <button type="button" class="c-button -primary" (click)="onClickAddOperator('operator')">{{'Add a new producer to the list' | translate}}</button>
+              <button type="button" class="c-button -link -add" (click)="onClickAddOperator('operator')">{{'Add a new producer to the list' | translate}}</button>
             </div>
           }
         </div>
@@ -554,7 +554,7 @@
           </p>
           @if (!isDisabled()) {
             <div class="note">
-              <button type="button" class="c-button -primary" (click)="onClickAddOperator('relevantOperators')">{{'Add a new producer to the list' | translate}}</button>
+              <button type="button" class="c-button -link -add" (click)="onClickAddOperator('relevantOperators')">{{'Add a new producer to the list' | translate}}</button>
             </div>
           }
         </div>
@@ -937,7 +937,7 @@
           </p>
           @if (!isDisabled()) {
             <div class="note">
-              <button type="button" class="c-button -primary" (click)="onClickAddGovernanceEntity()">{{'Add a new government entity to the list' | translate}}</button>
+              <button type="button" class="c-button -link -add" (click)="onClickAddGovernanceEntity()">{{'Add a new government entity to the list' | translate}}</button>
             </div>
           }
         </div>

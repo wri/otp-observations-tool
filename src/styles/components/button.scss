@@ -71,6 +71,26 @@
     }
   }
 
+  // Low-key helper action next to a field
+  &.-link {
+    padding: 4px 0;
+    border: 0;
+    box-shadow: none;
+    line-height: 1.4;
+    color: settings.$color-primary;
+    text-align: left;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // For actions that create something
+  &.-add::before {
+    display: inline-block; // Keeps the hover underline off the sign
+    margin-right: 6px;
+    content: '+';
+  }
 
   &.-disabled,
   &[disabled] {
