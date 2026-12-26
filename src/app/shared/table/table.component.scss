@@ -2,6 +2,8 @@
 @use 'src/settings.scss';
 
 :host {
+  // Keeps the sticky header and the loader below menus that open over the table
+  isolation: isolate;
   display: block;
   position: relative;
 
