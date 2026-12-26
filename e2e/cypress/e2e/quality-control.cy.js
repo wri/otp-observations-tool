@@ -22,7 +22,7 @@ describe('Observations - Quality Control', () => {
     cy.get('#location_information').clear().type('Custom info about location');
     cy.get('#details_field').clear().type('Here are some custom observation details');
     // evidences
-    cy.get('select#evidence_type').select('No evidence');
+    cy.chooseEvidenceType('No evidence');
     cy.chooseOption('Severity', 'between 25% - 50% beyond the authorization');
     cy.get('#action_taken').clear().type('Actions taken by producer');
     cy.get('#concern_opinion').clear().type('Here are some producer comments');

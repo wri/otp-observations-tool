@@ -184,27 +184,39 @@
       </div>
     }
     <ng-template #reportTemplate>
-      <fieldset class="-required" [ngClass]="{ 'has-error': f.submitted && !isReportChosen }">
+      <fieldset #reportBlock class="-required" [ngClass]="{ 'has-error': f.submitted && !isReportChosen }">
         <legend>{{'Report' | translate}}</legend>
         @if (f.submitted && !isReportChosen) {
           <div class="help-text">{{'Please select an existing report or upload a new one' | translate}}</div>
         }
         <div class="fieldset-container">
-          <div class="form-group">
-            <label for="report_field">{{'Report' | translate}}</label>
-            <select id="report_field" name="report_field" [ngModel]="reportChoice?.id ?? null" (change)="onChangeReport($event)" #report_field="ngModel" [disabled]="isDisabled()">
-              <option [value]="null">{{'Upload a new report' | translate}}</option>
-              @for (report of reports; track report) {
-                <option [value]="report.id">{{ report.title }}</option>
-              }
-            </select>
-            <p class="note">
-              {{ 'You can upload a new report or select an existing one from the list.' | translate }}
-            </p>
-          </div>
-          @if (!reportChoice && !isDisabled()) {
+          @if (!isDisabled()) {
+            <div class="choice-cards -compact" role="radiogroup" [attr.aria-label]="'Report' | translate" data-test-id="report-mode">
+              <div class="options">
+                <label [class.-selected]="reportMode === 'existing'">
+                  <input #existingReportRadio type="radio" name="report_mode" [checked]="reportMode === 'existing'" (change)="onChangeReportMode('existing')">
+                  <strong>{{'Existing report' | translate}}</strong>
+                </label>
+                <label [class.-selected]="reportMode === 'new'">
+                  <input type="radio" name="report_mode" [checked]="reportMode === 'new'" (change)="onChangeReportMode('new', existingReportRadio)">
+                  <strong>{{'New report' | translate}}</strong>
+                </label>
+              </div>
+            </div>
+            @if (reportMode === 'existing') {
+              <div class="form-group">
+                <select id="report_field" name="report_field" [attr.aria-label]="'Existing report' | translate" [ngModel]="reportChoice?.id ?? null" (change)="onChangeReport($event)" #report_field="ngModel">
+                  <option [value]="null" disabled>{{'Select a report' | translate}}</option>
+                  @for (report of reports; track report) {
+                    <option [value]="report.id">{{ report.title }}</option>
+                  }
+                </select>
+              </div>
+            }
+          }
+          @if (reportMode === 'new' && !isDisabled()) {
             <!-- File -->
-            <div class="form-group">
+            <div class="form-group -required">
               <label for="report_file">{{'File' | translate}}</label>
               <input id="report_file" type="file" class="form-control" name="report_file" [(ngModel)]="reportAttachment" #report_file="ngModel" otpBase64FileInput maxSize="41943040" accept=".pdf" />
               @if (report_file.errors?.maxSize) {
@@ -218,57 +230,67 @@
               }
             </div>
             <!-- Title -->
-            <div [ngClass]="{ 'form-group': true, '-required': !!report_file.value }">
+            <div class="form-group -required">
               <label for="report_title">{{'Title' | translate}}</label>
-              <input id="report_title" type="text" class="form-control" name="report_title" [(ngModel)]="report.title" #report_title="ngModel" [required]="!!report_file.value" />
+              <input id="report_title" type="text" class="form-control" name="report_title" [(ngModel)]="report.title" #report_title="ngModel" required />
               @if ((f.submitted || reportFormSubmitted) && !report_title.valid) {
                 <div class="help-text">{{'Please enter the name' | translate}}</div>
               }
             </div>
-            <!-- Publication date -->
-            <div [ngClass]="{ 'form-group': true, '-required': !!report_file.value }">
-              <label for="report_date">{{'Publication date' | translate}}</label>
-              <otp-datepicker [id]="'report_date'" [name]="'report_date'" [(ngModel)]="reportDate" #report_date="ngModel" [required]="!!report_file.value"></otp-datepicker>
-              @if ((f.submitted || reportFormSubmitted) && !report_date.valid) {
-                <div class="help-text">{{'Please enter the publication date' | translate}}</div>
-              }
-            </div>
-            <!-- Mission type -->
-            <div [ngClass]="{ 'form-group': true, '-required': !!report_file.value }">
-              <label for="report_mission_type">{{'Mission Type' | translate}}</label>
-              <select id="report_mission_type" name="report_mission_type" [(ngModel)]="report['mission-type']" #report_mission_type="ngModel" [required]="!!report_file.value">
-                <option disabled [value]="">{{'Select a mission type' | translate}}</option>
-                @for (mission_type of missionTypes; track mission_type) {
-                  <option [value]="mission_type">{{ mission_type | translate }}</option>
+            <div class="form-group field-row">
+              <!-- Publication date -->
+              <div class="form-group -required">
+                <label for="report_date">{{'Publication date' | translate}}</label>
+                <otp-datepicker [id]="'report_date'" [name]="'report_date'" [(ngModel)]="reportDate" #report_date="ngModel" required></otp-datepicker>
+                @if ((f.submitted || reportFormSubmitted) && !report_date.valid) {
+                  <div class="help-text">{{'Please enter the publication date' | translate}}</div>
                 }
-              </select>
-              @if ((f.submitted || reportFormSubmitted) && !report_mission_type.valid) {
-                <div class="help-text">{{'Please select a mission type' | translate}}</div>
-              }
+              </div>
+              <!-- Mission type -->
+              <div class="form-group -required">
+                <label for="report_mission_type">{{'Mission Type' | translate}}</label>
+                <select id="report_mission_type" name="report_mission_type" [(ngModel)]="report['mission-type']" #report_mission_type="ngModel" required>
+                  <option disabled [ngValue]="undefined">{{'Select a mission type' | translate}}</option>
+                  @for (mission_type of missionTypes; track mission_type) {
+                    <option [value]="mission_type">{{ mission_type | translate }}</option>
+                  }
+                </select>
+                @if ((f.submitted || reportFormSubmitted) && !report_mission_type.valid) {
+                  <div class="help-text">{{'Please select a mission type' | translate}}</div>
+                }
+              </div>
             </div>
-            <!-- Current monitor -->
-            <div class="form-group">
-              <span class="form-label">{{'Monitor' | translate}}</span>
-              {{ currentContextObserver?.name || '–' }}
+            <div class="form-group field-row">
+              <!-- Current monitor -->
+              <div class="form-group">
+                <span class="form-label">{{'Monitor' | translate}}</span>
+                {{ currentContextObserver?.name || '–' }}
+              </div>
+              <!-- Additional monitors -->
+              <div class="form-group">
+                <label for="additional_observers">{{'Additional monitors' | translate}}</label>
+                <ngx-bootstrap-multiselect
+                  [texts]="multiSelectTexts"
+                  [options]="additionalObserversOptions"
+                  [settings]="additionalObserversSelectSettings"
+                  [(ngModel)]="_additionalObserversSelection"
+                  (ngModelChange)="onChangeAdditionalObserversOptions($event)"
+                  name="additional_observers" id="additional_observers">
+                </ngx-bootstrap-multiselect>
+                <p class="note">
+                  {{ 'observation.additionalMonitors.note' | translate }}
+                </p>
+              </div>
             </div>
-            <!-- Additional monitors -->
-            <div class="form-group">
-              <label for="additional_observers">{{'Additional monitors' | translate}}</label>
-              <ngx-bootstrap-multiselect
-                [texts]="multiSelectTexts"
-                [options]="additionalObserversOptions"
-                [settings]="additionalObserversSelectSettings"
-                [(ngModel)]="_additionalObserversSelection"
-                (ngModelChange)="onChangeAdditionalObserversOptions($event)"
-                name="additional_observers" id="additional_observers">
-              </ngx-bootstrap-multiselect>
-              <p class="note">
-                {{ 'observation.additionalMonitors.note' | translate }}
-              </p>
-            </div>
-          } @else {
+          } @else if (reportChoice || isDisabled()) {
             <dl class="details-list" data-test-id="report-details">
               @if (reportChoice) {
+                @if (isDisabled()) {
+                  <div>
+                    <dt>{{'Title' | translate}}</dt>
+                    <dd>{{ reportChoice.title }}</dd>
+                  </div>
+                }
                 <div>
                   <dt>{{'File' | translate}}</dt>
                   <dd><a href="{{reportChoice.attachment.url}}" target="_blank" download>{{'Download file' | translate}}</a></dd>
@@ -332,171 +354,181 @@
       }
     </ng-template>
     <ng-template #evidenceTemplate>
-      <fieldset #evidenceBlock>
+      <fieldset #evidenceBlock class="-required">
         <legend>{{'Evidence' | translate}}</legend>
+        @if (f.submitted && !evidenceType) {
+          <div class="help-text">{{'observation.evidenceType.invalid' | translate}}</div>
+        }
         <div class="fieldset-container">
-          <div class="form-group -required">
-            <label for="evidence">{{'Evidence' | translate}}</label>
-            <select #selectTypeElement id="evidence_type" name="evidence_type" (ngModelChange)="onChangeEvidenceType(evidence_type, $event, selectTypeElement)" [ngModel]="evidenceType" #evidence_type="ngModel" [disabled]="isDisabled()" required>
-              @for (type of objectKeys(evidenceTypeOptions); track type) {
-                <option [ngValue]="evidenceTypeOptions[type]">{{ type }}</option>
+          @if (isDisabled()) {
+            <dl class="details-list" data-test-id="evidence-details">
+              <div>
+                <dt>{{'observation.evidenceType.title' | translate}}</dt>
+                <dd>{{ evidenceType ? (evidenceType | translate) : '–' }}</dd>
+              </div>
+              @if (evidenceType === 'Evidence presented in the report') {
+                <div>
+                  <dt>{{'observation.evidenceDetails.title' | translate}}</dt>
+                  <dd>{{ evidenceOnReport || '–' }}</dd>
+                </div>
+              } @else if (evidenceType === 'Uploaded documents') {
+                <div data-test-id="documents-list-selected">
+                  <dt>{{'List of evidence' | translate}}</dt>
+                  <dd>
+                    @for (document of documents; track document) {
+                      <div><a href="{{document.attachment?.url}}" target="_blank" download>{{document.name}}</a></div>
+                    } @empty {
+                      –
+                    }
+                  </dd>
+                </div>
               }
-            </select>
-            @if (f.submitted && !evidence_type.valid) {
-              <div class="help-text">{{'observation.evidenceType.invalid' | translate}}</div>
-            }
-            <p class="note">{{'observation.evidenceType.note' | translate}}</p>
-          </div>
-          @if (evidenceType === 'Evidence presented in the report') {
-            <div class="form-group -required">
-              <label for="evidence_details">{{'observation.evidenceDetails.title' | translate}}</label>
-              <textarea id="evidence_details" name="evidence_details" [(ngModel)]="evidenceOnReport" #evidence_details="ngModel" required [disabled]="isDisabled()"></textarea>
-              @if (f.submitted && !evidence_details.valid) {
-                <div class="help-text">{{'observation.evidenceDetails.invalid' | translate}}</div>
-              }
-              <p class="note">{{ 'observation.evidenceDetails.note' | translate }}</p>
+            </dl>
+          } @else {
+            <div class="choice-cards -compact" role="radiogroup" [attr.aria-label]="'Evidence' | translate" data-test-id="evidence-type">
+              <div class="options">
+                @for (type of evidenceTypes; track type) {
+                  <label [class.-selected]="evidenceType === type">
+                    <input type="radio" name="evidence_type" [value]="type" [ngModel]="evidenceType" (ngModelChange)="onChangeEvidenceType($event)" required>
+                    <strong>{{ type | translate }}</strong>
+                  </label>
+                }
+              </div>
+              <p class="note">{{'observation.evidenceType.note' | translate}}</p>
             </div>
-          } @else if (evidenceType === 'Uploaded documents') {
-            <br />
-            <div class="row">
-              @if (isDisabled()) {
-                <div data-test-id="documents-list-selected" class="small-12 columns">
-                  <h3>{{'List of evidence' | translate}}</h3>
-                  @if (documents.length) {
-                    <ul class="documents-list">
-                      @for (document of documents; track document) {
-                        <li>
-                          <div class="content">
-                            <div class="title">{{document.name}}</div>
+            @if (evidenceType === 'Evidence presented in the report') {
+              <div class="form-group -required">
+                <label for="evidence_details">{{'observation.evidenceDetails.title' | translate}}</label>
+                <textarea id="evidence_details" name="evidence_details" [(ngModel)]="evidenceOnReport" #evidence_details="ngModel" required></textarea>
+                @if (f.submitted && !evidence_details.valid) {
+                  <div class="help-text">{{'observation.evidenceDetails.invalid' | translate}}</div>
+                }
+                <p class="note">{{ 'observation.evidenceDetails.note' | translate }}</p>
+              </div>
+            } @else if (evidenceType === 'Uploaded documents') {
+              <!-- Evidence of the observation -->
+              <div class="form-group" data-test-id="documents-list-selected">
+                <span class="form-label">{{'List of evidence' | translate}}</span>
+                @if (documents.length) {
+                  <ul class="documents-list">
+                    @for (document of documents; track document) {
+                      <li>
+                        <div class="content">
+                          <div class="title">
                             @if (document.id) {
-                              <div class="status">{{'Already uploaded' | translate}}</div>
+                              <a href="{{document.attachment.url}}" target="_blank" download>{{document.name}}</a>
                             } @else {
-                              <div class="status">{{'To upload' | translate}}</div>
+                              {{document.name}}
                             }
                           </div>
-                        </li>
-                      }
-                    </ul>
-                  } @else {
-                    <p>{{'No evidence' | translate}}</p>
+                          <div class="status">{{document['document-type'] | translate}} | {{ (document.id ? 'Already uploaded' : 'To upload') | translate}}</div>
+                        </div>
+                        <div class="actions">
+                          <button type="button" class="c-button -link" (click)="onClickDeleteDocument(document)">{{'Remove' | translate}}</button>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <div class="empty-list">
+                    <strong>{{'No evidence' | translate}}</strong>
+                    {{ 'observation.evidence.empty.note' | translate }}
+                  </div>
+                  <!-- Prevents submitting until there is some evidence -->
+                  <input type="hidden" name="evidence_presence_field" ngModel required />
+                  @if (f.submitted) {
+                    <div class="help-text">{{'You need to upload evidence' | translate}}</div>
                   }
-                </div>
-              } @else {
-                <div data-test-id="documents-list-selected" class="small-12 medium-6 columns">
-                  <!-- List of evidence -->
-                  <h3>{{'List of evidence' | translate}}</h3>
-                  @if (documents.length) {
+                }
+              </div>
+              <!-- Other documents of the report -->
+              @if (reportMode === 'existing' && !reportDocumentsLoading) {
+                <div class="form-group" data-test-id="documents-list-report">
+                  <span class="form-label">{{'observation.evidence.selectFromReport' | translate}}@if (reportChoice) {: <strong>{{ reportChoice.title }}</strong>}</span>
+                  @if (reportDocuments.length) {
                     <ul class="documents-list">
-                      @for (document of documents; track document) {
+                      @for (document of reportDocuments; track document) {
                         <li>
                           <div class="content">
-                            @if (!document.id) {
-                              <div class="title">{{document.name}}</div>
-                            } @else {
-                              <div class="title">
-                                <a href="{{document.attachment.url}}" target="_blank" download>{{document.name}}</a>
-                              </div>
-                            }
-                            <div class="status">{{document['document-type'] | translate}} | {{ (document.id ? 'Already uploaded' : 'To upload') | translate}}</div>
+                            <div class="title">
+                              <a href="{{document.attachment.url}}" target="_blank" download>{{document.name}}</a>
+                            </div>
+                            <div class="status">{{document['document-type'] | translate}}</div>
                           </div>
                           <div class="actions">
-                            <button type="button" class="c-button -secondary" (click)="onClickDeleteDocument(document)">{{'Remove' | translate}}</button>
+                            <button type="button" class="c-button -link -add" (click)="onClickAddReportDocument(document)">{{'observation.useAsEvidence' | translate}}</button>
+                            <button type="button" class="c-button -link -danger" (click)="onClickRemoveReportDocument(document)">{{'Delete' | translate}}</button>
                           </div>
                         </li>
                       }
                     </ul>
+                  } @else if (reportChoice) {
+                    <div class="empty-list">{{ 'observation.evidence.reportEmpty.note' | translate }}</div>
                   } @else {
-                    <p>{{'No evidence' | translate}}</p>
-                  }
-                </div>
-              }
-              @if (!isDisabled()) {
-                <div  class="small-12 medium-6 columns">
-                  <otp-tabs [tabs]="evidenceTabs" [currentTab]="currentEvidenceTabIndex" (changed)="onChangeEvidenceTab($event)"></otp-tabs>
-                  @if (currentEvidenceTab.id === 'existing') {
-                    <div data-test-id="documents-list-report">
-                      <!-- List of evidences from the report -->
-                      @if (reportDocuments.length) {
-                        <ul class="documents-list">
-                          @for (document of reportDocuments; track document) {
-                            <li>
-                              <div class="content">
-                                <div class="title">
-                                  <a href="{{document.attachment.url}}" target="_blank" download>{{document.name}}</a>
-                                </div>
-                                <div class="status">{{document['document-type'] | translate}}</div>
-                              </div>
-                              <div class="actions">
-                                <button type="button" class="c-button -secondary" (click)="onClickRemoveReportDocument(document)">{{'Remove' | translate}}</button>
-                                <button type="button" class="c-button -primary" (click)="onClickAddReportDocument(document)">{{'observation.useAsEvidence' | translate}}</button>
-                              </div>
-                            </li>
-                          }
-                        </ul>
-                      } @else {
-                        <p>{{'No evidence' | translate}}</p>
-                      }
-                    </div>
-                  } @else if (currentEvidenceTab.id === 'new') {
-                    <div data-test-id="documents-upload-new">
-                      <br />
-                      <!-- Type -->
-                      <div class="form-group -required">
-                        <label for="document_type">{{'Document Type' | translate}}</label>
-                        <select id="document_type" name="document_type" [(ngModel)]="evidence['document-type']" #document_type="ngModel" required [disabled]="isDisabled()">
-                          <option [ngValue]="null" disabled>{{'Select a document type' | translate}}</option>
-                          @for (type of objectKeys(documentTypeOptions); track type) {
-                            <option [ngValue]="documentTypeOptions[type]">{{ type }}</option>
-                          }
-                        </select>
-                        @if (f.submitted && !document_type.valid) {
-                          <div class="help-text">{{'Please select a document type' | translate}}</div>
-                        }
-                      </div>
-                      <!-- Title -->
-                      <div [ngClass]="{ 'form-group': true, '-required': (!!evidence.attachment || !documents.length) }">
-                        <label for="evidence_title">{{'Title' | translate}}</label>
-                        <input id="evidence_title" type="text" class="form-control" name="evidence_title" [(ngModel)]="evidence.name" #evidence_title="ngModel" [required]="(!!evidence.attachment || !documents.length)" />
-                        @if (f.submitted && !evidence_title.valid) {
-                          <div class="help-text">{{'Please enter the title' | translate}}</div>
-                        }
-                      </div>
-                      <!-- Evidence -->
-                      <p>{{'When you upload a new file, it will appear in the list of evidence.' | translate}}</p>
-                      <!-- This input is used to prevent the submitting until evidence are uploaded -->
-                      @if (!documents.length) {
-                        <input type="hidden" name="evidence_presence_field" ngModel #evidence_presence_field="ngModel" [required]="!documents.length" />
-                      }
-                      @if (f.submitted && !documents.length) {
-                        <div class="form-group">
-                          <div class="help-text">{{'You need to upload evidence' | translate}}</div>
-                        </div>
-                      }
-                      <div class="form-group">
-                        <label for="evidence_field">{{'Evidence' | translate}}</label>
-                        <input #evidenceInput id="evidence_field" type="file" (change)="onChangeEvidence($event.target.files)" class="form-control" [ngClass]="{ 'filled': georeferencedPhoto.isUsed }" name="evidence_field" [(ngModel)]="evidence.attachment" #evidence_field="ngModel" otpBase64FileInput maxSize="20971520" accept=".pdf,.doc,.docx,.txt,.csv,.xml,.jpg,.jpeg,.png,.exif,.tiff,.bmp" />
-                        @if (georeferencedPhoto.isUsed) {
-                          <div class="geo-note">{{'observation.geoPhotoUploaded.note' | translate}}</div>
-                        }
-                        @if (evidence_field.errors?.maxSize) {
-                          <div class="help-text">{{'The file should weight less than 20MB' | translate}}</div>
-                        }
-                        @if (evidence_field.errors?.accept) {
-                          <div class="help-text">{{'Allowed file types' | translate}}: pdf, doc, docx, txt, csv, xml, jpg, jpeg, png, exif, tiff, bmp</div>
-                        }
-                        @if (!evidence_field.errors?.maxSize && !evidence_field.valid) {
-                          <div class="help-text">{{'The file is not valid' | translate}}</div>
-                        }
-                      </div>
-                      <!-- Add to list -->
-                      <div class="form-group">
-                        <button type="button" class="c-button -primary" [disabled]="!evidence.attachment || !evidence_field.valid || !evidence_title.valid" (click)="onClickAddEvidence()">{{'observation.useAsEvidence' | translate}}</button>
-                      </div>
+                    <div class="empty-list">
+                      {{ 'observation.evidence.noReport.note' | translate }}
+                      <div><button type="button" class="c-button -link" (click)="goToReport()">{{'Select a report' | translate}}</button></div>
                     </div>
                   }
                 </div>
               }
-            </div>
+              <!-- New evidence -->
+              @if (isEvidenceFormVisible) {
+                <div class="form-group evidence-form" data-test-id="documents-upload-new">
+                  <span class="form-label">{{'observation.evidence.uploadNewEvidence' | translate}}</span>
+                  <div class="field-row">
+                    <!-- Type -->
+                    <div class="form-group -required">
+                      <label for="document_type">{{'Document Type' | translate}}</label>
+                      <select id="document_type" name="document_type" [(ngModel)]="evidence['document-type']" #document_type="ngModel" [required]="isEvidenceFormRequired">
+                        <option [ngValue]="undefined" disabled>{{'Select a document type' | translate}}</option>
+                        @for (type of objectKeys(documentTypeOptions); track type) {
+                          <option [ngValue]="documentTypeOptions[type]">{{ type }}</option>
+                        }
+                      </select>
+                      @if (f.submitted && !document_type.valid) {
+                        <div class="help-text">{{'Please select a document type' | translate}}</div>
+                      }
+                    </div>
+                    <!-- Title -->
+                    <div class="form-group -required">
+                      <label for="evidence_title">{{'Title' | translate}}</label>
+                      <input id="evidence_title" type="text" class="form-control" name="evidence_title" [(ngModel)]="evidence.name" #evidence_title="ngModel" [required]="isEvidenceFormRequired" />
+                      @if (f.submitted && !evidence_title.valid) {
+                        <div class="help-text">{{'Please enter the title' | translate}}</div>
+                      }
+                    </div>
+                  </div>
+                  <!-- File -->
+                  <div class="form-group -required">
+                    <label for="evidence_field">{{'File' | translate}}</label>
+                    <input #evidenceInput id="evidence_field" type="file" (change)="onChangeEvidence($event.target.files)" class="form-control" [ngClass]="{ 'filled': georeferencedPhoto.isUsed }" name="evidence_field" [(ngModel)]="evidence.attachment" #evidence_field="ngModel" otpBase64FileInput maxSize="20971520" accept=".pdf,.doc,.docx,.txt,.csv,.xml,.jpg,.jpeg,.png,.exif,.tiff,.bmp" />
+                    @if (georeferencedPhoto.isUsed) {
+                      <div class="geo-note">{{'observation.geoPhotoUploaded.note' | translate}}</div>
+                    }
+                    @if (evidence_field.errors?.maxSize) {
+                      <div class="help-text">{{'The file should weight less than 20MB' | translate}}</div>
+                    }
+                    @if (evidence_field.errors?.accept) {
+                      <div class="help-text">{{'Allowed file types' | translate}}: pdf, doc, docx, txt, csv, xml, jpg, jpeg, png, exif, tiff, bmp</div>
+                    }
+                    @if (!evidence_field.errors?.maxSize && !evidence_field.valid) {
+                      <div class="help-text">{{'The file is not valid' | translate}}</div>
+                    }
+                  </div>
+                  <div class="form-group buttons">
+                    <button type="button" class="c-button -primary" [disabled]="!evidence.attachment || !evidence_field.valid || !evidence.name || !evidence['document-type']" (click)="onClickAddEvidence()">{{'observation.useAsEvidence' | translate}}</button>
+                    @if (evidenceFormOpen) {
+                      <button type="button" class="c-button -secondary" (click)="resetEvidenceForm()">{{'Cancel' | translate}}</button>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <div class="form-group">
+                  <button type="button" class="c-button -link -add" (click)="evidenceFormOpen = true">{{'observation.evidence.uploadNewEvidence' | translate}}</button>
+                </div>
+              }
+            }
           }
         </div>
       </fieldset>
@@ -523,7 +555,7 @@
           }
         </dl>
       } @else {
-        <fieldset class="type-choice" data-test-id="observation-type">
+        <fieldset class="choice-cards" data-test-id="observation-type">
           <legend>{{'Type' | translate}}</legend>
           <div class="options">
             <label [class.-selected]="type === 'operator'">

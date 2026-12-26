@@ -55,7 +55,7 @@
     margin-top: 10px;
   }
 
-  .type-choice {
+  .choice-cards {
     legend {
       margin-bottom: 4px;
       font-size: settings.$font-size-medium;
@@ -117,6 +117,48 @@
       font-style: italic;
       color: settings.$color-error;
     }
+
+    // Titles only, no descriptions
+    &.-compact {
+      margin-bottom: 16px;
+
+      .note {
+        margin: 8px 0 0;
+        font-size: 0.8125rem;
+      }
+
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      label {
+        align-items: center;
+        padding: 8px 16px;
+      }
+
+      input {
+        margin: 0;
+      }
+
+      strong {
+        font-size: settings.$font-size-medium;
+      }
+    }
+  }
+
+  // Two short fields next to each other
+  .field-row {
+    @media screen and (min-width: settings.$break-tablet) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+
+      // Doubled class: has to win over the spacing between .form-group siblings in c-form
+      > .form-group.form-group {
+        margin-top: 0;
+      }
+    }
   }
 
   // Read-only label/value pairs
@@ -168,7 +210,47 @@
     }
   }
 
+  .evidence-form {
+    padding: 16px;
+    background-color: settings.$white;
+    border: 1px solid settings.$border-color;
+    border-radius: settings.$radius;
+
+    > .form-label {
+      margin-bottom: 12px;
+    }
+
+    .field-row + .form-group {
+      margin-top: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+    }
+  }
+
+  // Stands in for .documents-list
+  .empty-list {
+    padding: 16px;
+    background-color: settings.$white;
+    border: 1px dashed settings.$lighter-grey;
+    border-radius: settings.$radius;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-align: center;
+    color: settings.$text-muted;
+
+    strong {
+      display: block;
+      font-size: settings.$font-size-medium;
+      font-weight: settings.$font-weight-medium;
+      color: settings.$dark-grey;
+    }
+  }
+
   .documents-list {
+    margin: 0;
     padding: 0;
     background-color: settings.$white;
     border: 1px solid settings.$border-color;
@@ -183,11 +265,12 @@
 
     .actions {
       display: flex;
-      gap: 5px;
-      max-width: 40%;
+      flex-shrink: 0;
+      gap: 4px 20px;
 
-      button {
-        white-space: nowrap;
+      @media screen and (max-width: settings.$break-tablet - 1px) {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
 
@@ -195,7 +278,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 10px;
+      gap: 16px;
+      padding: 8px 12px;
 
       &:not(:last-of-type) {
         border-bottom: 1px solid settings.$border-color;
@@ -205,8 +289,14 @@
         font-weight: settings.$font-weight-medium;
       }
 
+      .content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
       .status {
         font-size: 0.8125rem;
+        color: settings.$text-muted;
       }
     }
   }

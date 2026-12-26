@@ -66,7 +66,7 @@
       <div class="form-group -required">
         <label for="mission_type">{{'Mission Type' | translate}}</label>
         <select id="mission_type" name="mission_type" [(ngModel)]="report['mission-type']" #mission_type="ngModel" required>
-          <option disabled [value]="">{{'Select a mission type' | translate}}</option>
+          <option disabled [ngValue]="undefined">{{'Select a mission type' | translate}}</option>
           @for (mission_type of missionTypes; track mission_type) {
             <option [value]="mission_type">{{ mission_type | translate }}</option>
           }

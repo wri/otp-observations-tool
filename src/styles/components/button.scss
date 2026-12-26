@@ -83,6 +83,16 @@
     &:hover {
       text-decoration: underline;
     }
+
+    &.-danger {
+      color: settings.$color-danger;
+
+      &,
+      &:hover,
+      &:focus {
+        background: none;
+      }
+    }
   }
 
   // For actions that create something

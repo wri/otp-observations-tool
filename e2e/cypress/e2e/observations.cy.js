@@ -23,7 +23,7 @@ describe('Observations', () => {
     cy.get('#location_information').clear().type('Custom info about location');
     cy.get('#details_field').clear().type('Here are some custom observation details');
     // evidences
-    cy.get('select#evidence_type').select('Uploaded documents');
+    cy.chooseEvidenceType('Uploaded documents');
     cy.get('[data-test-id="documents-list-selected"]').contains('No evidence').should('be.visible');
     cy.get('[data-test-id="documents-list-report"] ul li').should('have.length', 5);
     cy.get('[data-test-id="documents-list-report"] ul li').contains('li', 'Lettre').find('button').contains('Use as evidence').click();
@@ -37,7 +37,7 @@ describe('Observations', () => {
     //cy.get('[data-test-id="documents-list-report"] ul li').contains('li', 'Lettre').find('button').contains('Use as evidence').click();
     //cy.get('[data-test-id="documents-list-selected"] ul').find('li').contains('Lettre').should('be.visible');
     // upload a new evidence
-    cy.get('otp-tabs').find('li').contains('Upload a new evidence').click();
+    cy.contains('button', 'Upload a new evidence').click();
     cy.get('select#document_type').select('Photos');
     cy.get('#evidence_title').clear().type('Evidence photo');
     cy.get('input#evidence_field').attachFile('test_document.docx');
@@ -74,7 +74,7 @@ describe('Observations', () => {
     cy.expectChosenOption('Did this observation occur at a physical place?', 'NO');
     cy.get('#location_information').should('have.value', 'Custom info about location');
     cy.get('#details_field').should('have.value', 'Here are some custom observation details');
-    cy.get('select#evidence_type').find('option').contains('Uploaded documents').should('be.selected');
+    cy.expectEvidenceType('Uploaded documents');
     // cy.get('[data-test-id="documents-list-selected"] ul').find('li').contains('Lettre').should('be.visible');
     cy.get('[data-test-id="documents-list-selected"] ul').find('li').contains('Evidence photo').should('be.visible');
 
@@ -167,7 +167,7 @@ describe('Observations', () => {
   it('can add a new governance observation and submit it for review', () => {
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
     cy.chooseObservationType('Governance');
-    cy.get('select#report_field').select('Upload a new report');
+    cy.contains('[data-test-id="report-mode"] label', 'New report').click();
     cy.get('input#report_file').attachFile('test_document.pdf');
     cy.get('#report_title').clear().type('New uploaded report');
     cy.selectDate('report_date', '2023-12-30');
@@ -176,7 +176,7 @@ describe('Observations', () => {
     cy.selectOption('government_id', ['DGF', 'DGRAD']);
     cy.get('select[name=subcategory_id]').select('Poor control/follow-up');
     cy.get('#details_field').clear().type('Here are some custom observation details');
-    cy.get('select#evidence_type').select('No evidence');
+    cy.chooseEvidenceType('No evidence');
     cy.chooseOption('Severity', 'No enforcement mission required undertaken');
     cy.get('#action_taken').clear().type('Actions taken by government');
     cy.get('#concern_opinion').clear().type('Here are some comments');
@@ -199,9 +199,9 @@ describe('Observations', () => {
     cy.get('select[name=subcategory_id]').find('option').contains('Poor control/follow-up').should('be.selected');
     cy.get('#details_field').should('have.value', 'Here are some custom observation details');
 
-    cy.get('select#evidence_type').find('option').contains('No evidence').should('be.selected');
+    cy.expectEvidenceType('No evidence');
     // let's change evidence to Evidence presented in the report
-    cy.get('select#evidence_type').select('Evidence presented in the report');
+    cy.chooseEvidenceType('Evidence presented in the report');
     cy.get('#evidence_details').clear().type('Page number 44');
 
     cy.expectChosenOption('Severity', 'No enforcement mission required undertaken');
@@ -221,8 +221,7 @@ describe('Observations', () => {
     ).should('be.visible');
 
     // let's verify if everyting thas was changed is correctly saved
-    cy.get('select#evidence_type').find('option').contains('Evidence presented in the report').should('be.selected');
-    cy.get('#evidence_details').should('have.value', 'Page number 44');
+    cy.get('[data-test-id="evidence-details"]').should('contain', 'Evidence presented in the report').and('contain', 'Page number 44');
   });
 
   it('can add a new government entity directly from observation form', () => {
@@ -257,15 +256,42 @@ describe('Observations', () => {
     });
   });
 
+  it('switches between an existing and a new report', () => {
+    const chooseMode = (mode) => cy.contains('[data-test-id="report-mode"] label', mode).click();
+
+    cy.get('a').contains('New observation', { timeout: 10000 }).click();
+    cy.chooseObservationType('Producer');
+    chooseMode('New report');
+    cy.get('#report_title').type('Half filled report');
+    cy.selectOption('additional_observers', ['CADDE', 'CAGDF']);
+
+    chooseMode('Existing report');
+    cy.get('#report_title').should('not.exist');
+    cy.get('select#report_field').select('Rapport 13 OGF');
+    cy.get('[data-test-id="report-details"]').should('contain', 'OCEAN').and('not.contain', 'CADDE');
+    cy.chooseEvidenceType('Uploaded documents');
+    cy.get('[data-test-id="documents-list-report"] ul li').contains('li', 'Lettre').find('button').contains('Use as evidence').click();
+
+    // declining to unlink the evidence keeps the report
+    chooseMode('New report');
+    cy.confirmDialog(/Changing the report will unlink all linked evidences/, false);
+    cy.contains('[data-test-id="report-mode"] label', 'Existing report').find('input').should('be.checked');
+    cy.get('select#report_field').find('option').contains('Rapport 13 OGF').should('be.selected');
+
+    chooseMode('New report');
+    cy.confirmDialog(/Changing the report will unlink all linked evidences/);
+    cy.get('#report_title').should('have.value', '');
+    cy.expectSelectedOption('additional_observers', ['CADDE', 'CAGDF']);
+  });
+
   describe('evidences', () => {
     it('added evidence is correctly associated with observation report', () => {
       cy.get('a').contains('New observation', { timeout: 10000 }).click();
       cy.chooseObservationType('Producer');
       cy.get('select#report_field').select('Rapport 10 OGF');
-      cy.get('select#evidence_type').select('Uploaded documents');
+      cy.chooseEvidenceType('Uploaded documents');
       cy.get('[data-test-id="documents-list-selected"]').contains('No evidence').should('be.visible');
-      // upload a new evidence
-      cy.get('otp-tabs').find('li').contains('Upload a new evidence').click();
+      // the report has no documents, so the upload form is already open
       cy.get('select#document_type').select('Company documents');
       cy.get('#evidence_title').clear().type('Some document');
       cy.get('input#evidence_field').attachFile('test_document.docx');
@@ -280,7 +306,7 @@ describe('Observations', () => {
       cy.chooseObservationType('Producer');
       cy.get('select#report_field').select('Rapport 10 OGF');
       // let's verify if Some document is on the report document list
-      cy.get('select#evidence_type').select('Uploaded documents');
+      cy.chooseEvidenceType('Uploaded documents');
       cy.get('[data-test-id="documents-list-report"] ul').find('li').contains('Some document').should('be.visible');
       cy.get('[data-test-id="documents-list-report"] ul').find('li').contains('li', 'Some document').contains('Company documents');
     });
@@ -290,13 +316,30 @@ describe('Observations', () => {
       cy.chooseObservationType('Producer');
       cy.get('select#report_field').select('Rapport 13 OGF');
       // evidences
-      cy.get('select#evidence_type').select('Uploaded documents');
+      cy.chooseEvidenceType('Uploaded documents');
       cy.get('[data-test-id="documents-list-report"] ul li').contains('li', 'Lettre').find('button').contains('Use as evidence').click();
       cy.get('[data-test-id="documents-list-selected"] ul').find('li').contains('Lettre').should('be.visible');
       cy.get('select#report_field').select('Rapport 10 OGF');
       cy.confirmDialog(/Changing the report will unlink all linked evidences from the previous report. Do you want to continue?/);
       cy.get('[data-test-id="documents-list-selected"]').contains('No evidence').should('be.visible');
-      cy.get('[data-test-id="documents-list-report"]').contains('No evidence').should('be.visible');
+      cy.get('[data-test-id="documents-list-report"]').should('contain', 'There is no other evidence from this report');
+    });
+
+    it('reminds to select a report before uploading evidence', () => {
+      cy.get('a').contains('New observation', { timeout: 10000 }).click();
+      cy.chooseObservationType('Producer');
+      cy.chooseEvidenceType('Uploaded documents');
+      cy.get('[data-test-id="documents-list-report"]').should('contain', 'select the report first');
+      cy.get('[data-test-id="documents-upload-new"]').should('not.exist');
+      cy.get('[data-test-id="documents-list-report"]').contains('button', 'Select a report').click();
+      cy.focused().should('have.id', 'report_field').select('Rapport 13 OGF');
+      cy.get('[data-test-id="documents-list-report"] ul li').should('have.length', 5);
+      cy.get('[data-test-id="documents-list-report"]').should('contain', 'from this report: Rapport 13 OGF');
+
+      // a new report has no documents yet, so uploading is all that is left
+      cy.contains('[data-test-id="report-mode"] label', 'New report').click();
+      cy.get('[data-test-id="documents-list-report"]').should('not.exist');
+      cy.get('[data-test-id="documents-upload-new"]').should('be.visible');
     });
   })
 })

@@ -62,6 +62,7 @@ interface GeoreferencedPhoto { // Usage georefered photo as evidence
   standalone: false
 })
 export class ObservationDetailComponent implements OnDestroy {
+  @ViewChild('reportBlock', { static: false }) reportBlock: ElementRef;
   @ViewChild('evidenceBlock', { static: false }) evidenceBlock: ElementRef;
   @ViewChild('evidenceInput', { static: false }) evidenceInput: ElementRef;
   loading = false;
@@ -83,11 +84,11 @@ export class ObservationDetailComponent implements OnDestroy {
   reports: ObservationReport[] = []; // Ordered by title
   documents: ObservationDocument[] = []; // Sorted by name initially
   reportDocuments: ObservationDocument[] = []; // Documents of the selected report
+  reportDocumentsLoading = false;
   evidence: ObservationDocument = this.datastoreService.createRecord(ObservationDocument, {});
   evidenceTypes = [
     'No evidence', 'Uploaded documents', 'Evidence presented in the report'
   ];
-  evidenceTypeOptions: any = {}; // Object of options for evidence type selection
   documentTypes = [ // Possible types of an observation document/evidence
     'Government Documents', 'Company Documents', 'Photos',
     'Testimony from local communities', 'Other'
@@ -96,17 +97,7 @@ export class ObservationDetailComponent implements OnDestroy {
   missionTypes = MISSION_TYPES;
   serverValidationError = null;
 
-  evidenceTabs = [{
-    id: 'existing',
-    name: 'Select from evidence already uploaded from this report',
-    nameTranslateKey: 'observation.evidence.selectFromReport'
-  }, {
-    id: 'new',
-    name: 'Upload a new evidence',
-    nameTranslateKey: 'observation.evidence.uploadNewEvidence'
-  }]
-  currentEvidenceTab = this.evidenceTabs[0];
-  currentEvidenceTabIndex = 0;
+  evidenceFormOpen = false;
 
   coordinatesFormats = [
     'Decimal',
@@ -251,6 +242,7 @@ export class ObservationDetailComponent implements OnDestroy {
   // Report to upload
   report: ObservationReport = this.datastoreService.createRecord(ObservationReport, {});
   reportFormSubmitted = false;
+  reportMode: 'existing' | 'new' = 'existing';
   // Report choosed between options
   _reportChoice: ObservationReport = null;
   _monitorComment: string = null;
@@ -805,14 +797,21 @@ export class ObservationDetailComponent implements OnDestroy {
   set reportChoice(reportChoice) {
     // changing report documents section
     if (reportChoice && reportChoice.id) {
+      const isStillChosen = () => this.reportChoice?.id === reportChoice.id;
+      this.reportDocumentsLoading = true;
       this.observationDocumentsService.getAll({ filter: { 'observation-report-id': reportChoice.id } }).then((documents) => {
+        if (!isStillChosen()) return;
+
         const notLinkedWithObservation = documents.filter((d) => !((this.observation && this.observation['observation-documents']) || []).find((od) => od.id === d.id));
         this.reportDocuments = orderBy(
           uniqBy(notLinkedWithObservation, 'id'),
           [(d) => d.name.toLowerCase()]
         );
+      }).finally(() => {
+        if (isStillChosen()) this.reportDocumentsLoading = false;
       });
     } else {
+      this.reportDocumentsLoading = false;
       this.reportDocuments = [];
     }
     // remove documents that belongs to different report
@@ -942,18 +941,14 @@ export class ObservationDetailComponent implements OnDestroy {
     private notifications: NotificationService,
     private confirmDialog: ConfirmDialogService
   ) {
-    this.updateTranslatedOptions(this.evidenceTypes, 'evidenceType');
     this.updateTranslatedOptions(this.documentTypes, 'documentType');
     this.updateTranslatedOptions(this.coordinatesFormats, 'coordinatesFormat');
-    this.evidenceTabs = this.evidenceTabs.map(tab => ({ ...tab, name: this.translateService.instant(tab.nameTranslateKey) }));
 
     this.updateMultiSelectTexts();
 
     this.translateService.onLangChange.subscribe(() => {
-      this.updateTranslatedOptions(this.evidenceTypes, 'evidenceType');
       this.updateTranslatedOptions(this.documentTypes, 'documentType');
       this.updateTranslatedOptions(this.coordinatesFormats, 'coordinatesFormat');
-      this.evidenceTabs = this.evidenceTabs.map(tab => ({ ...tab, name: this.translateService.instant(tab.nameTranslateKey) }));
     });
 
     this.operatorsService.getAll({ filter: { slug: 'unknown' }}).then((operators) => {
@@ -1000,6 +995,9 @@ export class ObservationDetailComponent implements OnDestroy {
           this.report.title = this.draft.reportTitle;
           this.reportAttachment = this.draft.reportAttachment;
           this.reportDate = new Date(this.draft.reportDate);
+          if (this.draft.reportTitle || this.draft.reportAttachment) {
+            this.reportMode = 'new';
+          }
 
           if (this.type === 'operator') {
             this.nonConcessionActivity = this.draft.nonConcessionActivity;
@@ -1105,6 +1103,9 @@ export class ObservationDetailComponent implements OnDestroy {
       }
     }).then(reports => this.reports = reports)
       .then(() => {
+        if (!this.reports.length && !this.observation) {
+          this.reportMode = 'new';
+        }
         // If we're editing an observation (or using draft), the object ObservationReport of the observation won't
         // match any of the objects of this.reports, so we search for the "same" model
         // and set it
@@ -1148,16 +1149,39 @@ export class ObservationDetailComponent implements OnDestroy {
     });
   }
 
-  public onChangeEvidenceType(previousType: string, type: string, typeElement: HTMLSelectElement): void {
+  public onChangeEvidenceType(type: string): void {
     this.evidenceType = type;
 
     if (type !== 'Uploaded documents') {
-      this.evidence.name = null;
-      this.evidence['document-type'] = null;
-      this.evidence.attachment = null;
-      this.georeferencedPhoto.isUsed = false;
-      this.currentEvidenceTab = this.evidenceTabs[0];
+      this.resetEvidenceForm();
     }
+  }
+
+  // Uploading is the only option when the report has nothing to choose from. Without a report
+  // we don't know that yet, and opening the form would invite uploading a file it already has.
+  get isEvidenceFormVisible(): boolean {
+    const isReportKnown = this.reportMode === 'new' || (!!this.reportChoice && !this.reportDocumentsLoading);
+
+    return this.evidenceFormOpen || (isReportKnown && !this.documents.length && !this.reportDocuments.length);
+  }
+
+  goToReport(): void {
+    const block: HTMLElement = this.reportBlock.nativeElement;
+    block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    block.querySelector<HTMLElement>('#report_field')?.focus({ preventScroll: true });
+  }
+
+  // An empty form must not block submitting an observation that already has evidence
+  get isEvidenceFormRequired(): boolean {
+    return !!this.evidence.attachment || !this.documents.length;
+  }
+
+  resetEvidenceForm(): void {
+    // NOTE: we need to create a new model instead of modifying the existing one
+    // otherwise the evidence already added will "suffer" the same changes
+    this.evidence = this.datastoreService.createRecord(ObservationDocument, {});
+    this.georeferencedPhoto.isUsed = false;
+    this.evidenceFormOpen = false;
   }
 
   private saveAsDraftObservation(): void {
@@ -1421,23 +1445,42 @@ export class ObservationDetailComponent implements OnDestroy {
 
   public async onChangeReport(event) {
     const selectElement = event.target;
-    const newReportId = event.target.value;
-    const anyDocumentsFromDifferentReport = this.documents.find(d => d.id && d['observation-report-id'] && d['observation-report-id'].toString() !== newReportId);
-    let updateReport = false;
+    const report = this.reports.find(r => r.id === selectElement.value) || null;
 
-    if (anyDocumentsFromDifferentReport) {
-      if (await this.confirmDialog.confirm('observation.evidence.filesFromDifferentReport')) {
-        updateReport = true;
-      }
-    } else {
-      updateReport = true;
-    }
-
-    if (updateReport) {
-      this.reportChoice = this.reports.find(r => r.id === event.target.value) || null;
-    } else {
+    if (!await this.changeReport(report)) {
       selectElement.value = this.reportChoice.id;  // back to previous value
     }
+  }
+
+  public async onChangeReportMode(mode: 'existing' | 'new', existingReportRadio?: HTMLInputElement) {
+    if (mode === 'new') {
+      if (!await this.changeReport(null)) {
+        existingReportRadio.checked = true; // back to previous value
+        return;
+      }
+    } else {
+      // The upload fields are hidden from now on, so nothing of them can be left to be saved
+      this.report.attachment = null;
+      this.report.title = null;
+      this.report['publication-date'] = null;
+      this.report['mission-type'] = undefined;
+    }
+    this.reportMode = mode;
+  }
+
+  /**
+   * Set the chosen report, unless the user wants to keep the evidence linked with the previous one
+   * @returns {Promise<boolean>} whether the report was changed
+   */
+  private async changeReport(report: ObservationReport | null): Promise<boolean> {
+    const anyDocumentsFromDifferentReport = this.documents.find(d => d.id && d['observation-report-id'] && d['observation-report-id'].toString() !== report?.id);
+
+    if (anyDocumentsFromDifferentReport && !await this.confirmDialog.confirm('observation.evidence.filesFromDifferentReport')) {
+      return false;
+    }
+
+    this.reportChoice = report;
+    return true;
   }
 
   public onChangeEvidence(files: FileList): void {
@@ -1452,8 +1495,7 @@ export class ObservationDetailComponent implements OnDestroy {
     this.georeferencedPhoto.isUsed = true;
     this.evidence.attachment = this.georeferencedPhoto.attachment;
     this.evidenceType = 'Uploaded documents';
-    this.currentEvidenceTab = this.evidenceTabs.find(tab => tab.id === 'new');
-    this.currentEvidenceTabIndex = this.evidenceTabs.indexOf(this.currentEvidenceTab);
+    this.evidenceFormOpen = true;
     setTimeout(() => {
       this.evidenceInput.nativeElement.value = '';
       this.evidenceBlock.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1553,12 +1595,7 @@ export class ObservationDetailComponent implements OnDestroy {
     // We push the evidence to the array of documents
     this.documents.push(evidence);
 
-    // We reset the model used for the uploading
-    // NOTE: we need to create a new model instead of modifying
-    // the existing one otherwise evidence will "suffer" the same
-    // changes
-    this.evidence = this.datastoreService.createRecord(ObservationDocument, {});
-    this.georeferencedPhoto.isUsed = false;
+    this.resetEvidenceForm();
   }
 
   onClickAddReportDocument(document: ObservationDocument) {
@@ -1569,12 +1606,12 @@ export class ObservationDetailComponent implements OnDestroy {
   }
 
   async onClickRemoveReportDocument(document: ObservationDocument) {
-    if (await this.confirmDialog.confirm('observation.evidence.removalNotification', { confirmLabel: 'Remove', danger: true })) {
+    if (await this.confirmDialog.confirm('observation.evidence.removalNotification', { confirmLabel: 'Delete', danger: true })) {
       try {
         const fetchedDocument = await this.datastoreService.findRecord(
           ObservationDocument, document.id, { include: 'observations', fields: { observations: 'id' } }
         ).toPromise();
-        const otherObservationsLinkedIds = (fetchedDocument.observations || []).filter(x => x.id !== this.observation.id).map(x => x.id);
+        const otherObservationsLinkedIds = (fetchedDocument.observations || []).filter(x => x.id !== this.observation?.id).map(x => x.id);
         if (otherObservationsLinkedIds.length > 0) {
           this.notifications.error('observation.evidence.cannotRemoveNotification', { ids: otherObservationsLinkedIds });
         } else {
@@ -1619,10 +1656,6 @@ export class ObservationDetailComponent implements OnDestroy {
 
   onClickExplainAndPublish(): void {
     this.needsRevisionState = 'explain';
-  }
-
-  onChangeEvidenceTab(tab) {
-    this.currentEvidenceTab = tab;
   }
 
   /**

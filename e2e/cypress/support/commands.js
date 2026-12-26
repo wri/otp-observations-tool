@@ -69,6 +69,14 @@ Cypress.Commands.add('chooseObservationType', (type) => {
   cy.contains('[data-test-id="observation-type"] label', type).click();
 });
 
+Cypress.Commands.add('chooseEvidenceType', (type) => {
+  cy.contains('[data-test-id="evidence-type"] label', type).click();
+});
+
+Cypress.Commands.add('expectEvidenceType', (type) => {
+  cy.contains('[data-test-id="evidence-type"] label', type).find('input').should('be.checked');
+});
+
 Cypress.Commands.add('chooseOption', (question, option) => {
   cy.get(".form-group")
     .contains(question, { matchCase: false })
