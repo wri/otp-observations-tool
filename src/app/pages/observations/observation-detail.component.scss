@@ -55,6 +55,70 @@
     margin-top: 10px;
   }
 
+  .type-choice {
+    legend {
+      margin-bottom: 4px;
+      font-size: settings.$font-size-medium;
+      font-weight: settings.$font-weight-medium;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+
+      @media screen and (min-width: settings.$break-tablet) {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0;
+      padding: 16px;
+      background-color: settings.$white;
+      border: 1px solid settings.$lighter-grey;
+      border-radius: settings.$radius;
+      box-shadow: settings.$shadow-small;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: settings.$text-muted;
+      cursor: pointer;
+      transition: background-color .15s ease, border-color .15s ease;
+
+      &:hover {
+        border-color: settings.$color-primary;
+      }
+
+      &.-selected {
+        background-color: settings.$color-primary-light;
+        border-color: settings.$color-primary;
+        color: settings.$dark-grey;
+      }
+    }
+
+    input {
+      flex-shrink: 0;
+      margin: 5px 0 0;
+    }
+
+    strong {
+      display: block;
+      font-size: settings.$font-size-big;
+      font-weight: settings.$font-weight-medium;
+      color: settings.$dark-grey;
+    }
+
+    .help-text {
+      margin-top: 5px;
+      font-size: 0.8125rem;
+      font-style: italic;
+      color: settings.$color-error;
+    }
+  }
+
   // Read-only label/value pairs
   .details-list {
     margin: 16px 0 0;

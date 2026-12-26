@@ -21,7 +21,7 @@ describe('Observation draft', () => {
   });
 
   it('autosaves a draft and restores it from the list', () => {
-    cy.get('select#observation_type').select('Producer');
+    cy.chooseObservationType('Producer');
     cy.get('select#report_field').select('Rapport 13 OGF');
     cy.get('select#country_id').select('Cameroon');
     cy.selectOption('operator_id', 'CFC');
@@ -40,7 +40,7 @@ describe('Observation draft', () => {
     cy.get('.draft').contains('button', 'Continue draft').click({ force: true });
     cy.location('pathname').should('include', '/private/observations/new');
 
-    cy.get('select#observation_type').find('option').contains('Producer').should('be.selected');
+    cy.get('input[name=observation_type][value=operator]').should('be.checked');
     cy.get('select#country_id').find('option').contains('Cameroon').should('be.selected');
     cy.expectSelectedOption('operator_id', 'CFC');
     cy.get('select[name=subcategory_id]').find('option').contains('Overharvesting').should('be.selected');
@@ -51,7 +51,7 @@ describe('Observation draft', () => {
     cy.visit('/private/observations');
     cy.get('.draft').contains('button', 'Create new').click({ force: true });
     // Nothing is restored, so the form stops at the first question
-    cy.get('select#observation_type').should('exist');
+    cy.get('input[name=observation_type]').should('exist').and('not.be.checked');
     cy.get('#details_field').should('not.exist');
     cy.tick(AUTOSAVE_INTERVAL + 100);
     draftValue().should('include', 'Draft details');

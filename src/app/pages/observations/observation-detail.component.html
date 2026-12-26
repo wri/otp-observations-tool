@@ -502,29 +502,49 @@
       </fieldset>
     </ng-template>
     <div class="form-header">
-      <div class="form-group">
-        <label for="observation_type">{{'Type' | translate}}</label>
-        <select id="observation_type" name="observation_type" [(ngModel)]="type" #observation_type="ngModel" [required]="!observation" [disabled]="!!observation && !isCopied">
-          <option [ngValue]="null" disabled>{{'Select an observation type' | translate}}</option>
-          <option value="operator">{{'Operator' | translate}}</option>
-          <option value="government">{{'Government' | translate}}</option>
-        </select>
-        @if (f.submitted && observation_type.invalid) {
-          <div class="help-text">{{'Please select an observation type' | translate}}</div>
-        }
-        <p class="note">
-          {{ 'observation.type.note' | translate }}
-        </p>
-      </div>
-      <!-- Publication date -->
-      @if (isObservationPublished) {
-        <div class="form-group">
-          <label for="publication_date">{{'Publication date' | translate}}</label>
-          <otp-datepicker [id]="'publication_date'" [name]="'publication_date'" [(ngModel)]="publicationDate" #publication_date="ngModel" required disabled></otp-datepicker>
-          <p class="note">
-            {{ 'observation.publicationDate.note' | translate }}
-          </p>
-        </div>
+      @if (observation && !isCopied) {
+        <dl class="details-list">
+          <div data-test-id="observation-type">
+            <dt>{{'Type' | translate}}</dt>
+            <dd>{{ (type === 'operator' ? 'Operator' : 'Government') | translate }}</dd>
+          </div>
+          @if (isObservationPublished) {
+            <div>
+              <dt>{{'Publication date' | translate}}</dt>
+              <dd>
+                @if (publicationDate) {
+                  <otp-formatted-date [date]="publicationDate"></otp-formatted-date>
+                } @else {
+                  –
+                }
+                <p class="note">{{ 'observation.publicationDate.note' | translate }}</p>
+              </dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <fieldset class="type-choice" data-test-id="observation-type">
+          <legend>{{'Type' | translate}}</legend>
+          <div class="options">
+            <label [class.-selected]="type === 'operator'">
+              <input type="radio" name="observation_type" value="operator" [(ngModel)]="type" required>
+              <span>
+                <strong>{{'Operator' | translate}}</strong>
+                {{ 'observation.type.operator.note' | translate }}
+              </span>
+            </label>
+            <label [class.-selected]="type === 'government'">
+              <input type="radio" name="observation_type" value="government" [(ngModel)]="type" required>
+              <span>
+                <strong>{{'Government' | translate}}</strong>
+                {{ 'observation.type.government.note' | translate }}
+              </span>
+            </label>
+          </div>
+          @if (f.submitted && !type) {
+            <div class="help-text">{{'Please select an observation type' | translate}}</div>
+          }
+        </fieldset>
       }
     </div>
     @if (type === 'operator') {

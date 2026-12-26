@@ -7,7 +7,7 @@ describe('Observation coordinates', () => {
     cy.login('ngo_manager@example.com', 'Supersecret1');
     cy.visit('/private/observations/new');
 
-    cy.get('select#observation_type').select('Producer');
+    cy.chooseObservationType('Producer');
     cy.get('select#report_field').select('Rapport 13 OGF');
     cy.get('select#country_id').select('Cameroon');
     cy.selectOption('operator_id', 'CFC');

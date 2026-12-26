@@ -65,6 +65,10 @@ Cypress.Commands.add('expectSelectedOption', (selector, option) => {
   })
 })
 
+Cypress.Commands.add('chooseObservationType', (type) => {
+  cy.contains('[data-test-id="observation-type"] label', type).click();
+});
+
 Cypress.Commands.add('chooseOption', (question, option) => {
   cy.get(".form-group")
     .contains(question, { matchCase: false })

@@ -13,7 +13,7 @@ describe('Observations - Quality Control', () => {
     cy.visit('/');
     // create an observation
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
-    cy.get('select#observation_type').select('Producer');
+    cy.chooseObservationType('Producer');
     cy.get('select#report_field').select('Rapport 13 OGF');
     cy.get('select#country_id').select('Cameroon');
     cy.selectOption('operator_id', 'CFC');

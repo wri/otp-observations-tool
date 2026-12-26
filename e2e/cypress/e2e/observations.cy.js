@@ -12,7 +12,7 @@ describe('Observations', () => {
 
   it('can add a new producer observation and submit it for review', () => {
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
-    cy.get('select#observation_type').select('Producer');
+    cy.chooseObservationType('Producer');
     cy.get('select#report_field').select('Rapport 13 OGF');
     cy.get('select#country_id').select('Cameroon');
     cy.selectOption('operator_id', 'CFC');
@@ -59,7 +59,7 @@ describe('Observations', () => {
     // let's verify if everyting was correctly saved
     cy.get('otp-table tbody tr:first').find('button[aria-label=Edit]', { timeout: 10000 }).click();
     cy.location('pathname').should('include', '/observations/edit');
-    cy.get('select#observation_type').find('option').contains('Producer').should('be.selected');
+    cy.get('[data-test-id="observation-type"]').should('contain', 'Producer');
     cy.get('select#report_field').find('option').contains('Rapport 13 OGF').should('be.selected');
     cy.get('select#country_id').find('option').contains('Cameroon').should('be.selected');
     let observationId;
@@ -104,7 +104,7 @@ describe('Observations', () => {
 
   it('allow to select all country FMUs if checking non concession activity checkbox - only for DRC, and keep the map when toggling the physical place', () => {
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
-    cy.get('select#observation_type').select('Producer');
+    cy.chooseObservationType('Producer');
     cy.get('select#country_id').select('Cameroon');
     cy.get('input#non_concession_activity').should('not.exist');
     cy.get('select#country_id').select('Democratic Republic of the Congo');
@@ -150,7 +150,7 @@ describe('Observations', () => {
 
   it('can add a new producer directly from observation form', () => {
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
-    cy.get('select#observation_type').select('Producer');
+    cy.chooseObservationType('Producer');
     cy.get("button:contains('Add a new producer to the list')").first().click();
     cy.get('input#name_field').type('New Producer');
     cy.get('select#type_field').select('Estate');
@@ -166,7 +166,7 @@ describe('Observations', () => {
 
   it('can add a new governance observation and submit it for review', () => {
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
-    cy.get('select#observation_type').select('Governance');
+    cy.chooseObservationType('Governance');
     cy.get('select#report_field').select('Upload a new report');
     cy.get('input#report_file').attachFile('test_document.pdf');
     cy.get('#report_title').clear().type('New uploaded report');
@@ -188,7 +188,7 @@ describe('Observations', () => {
     cy.get('otp-table tbody tr:first').find('button[aria-label=Edit]').click();
     cy.location('pathname').should('include', '/observations/edit');
 
-    cy.get('select#observation_type').find('option').contains('Governance').should('be.selected');
+    cy.get('[data-test-id="observation-type"]').should('contain', 'Governance');
     cy.get('select#report_field').find('option').contains('New uploaded report').should('be.selected');
     cy.get('[data-test-id="report-details"]').should('contain', 'CADDE').and('contain', 'CAGDF');
     let observationId;
@@ -227,7 +227,7 @@ describe('Observations', () => {
 
   it('can add a new government entity directly from observation form', () => {
     cy.get('a').contains('New observation', { timeout: 10000 }).click();
-    cy.get('select#observation_type').select('Governance');
+    cy.chooseObservationType('Governance');
     cy.selectOption('government_id', ['DGF', 'DGRAD']);
     cy.get('button').contains('Add a new government entity to the list').click();
     cy.get('input#name_field').type('New Test Entity');
@@ -238,7 +238,7 @@ describe('Observations', () => {
   describe('validations', () => {
     it('displays validation errors when submitting incomplete observation form', () => {
       cy.get('a').contains('New observation', { timeout: 10000 }).click();
-      cy.get('select#observation_type').select('Producer');
+      cy.chooseObservationType('Producer');
       cy.get('button').contains('Submit for review').click();
       cy.contains('Please fill or select all required fields before submitting the form.');
       cy.contains('Please select an existing report or upload a new one');
@@ -251,7 +251,7 @@ describe('Observations', () => {
       cy.contains('Please select an evidence type');
       cy.contains('Please select a severity');
 
-      cy.get('select#observation_type').select('Governance');
+      cy.chooseObservationType('Governance');
       cy.contains('Please select government entities');
       cy.contains('Please select a governance problem');
     });
@@ -260,7 +260,7 @@ describe('Observations', () => {
   describe('evidences', () => {
     it('added evidence is correctly associated with observation report', () => {
       cy.get('a').contains('New observation', { timeout: 10000 }).click();
-      cy.get('select#observation_type').select('Producer');
+      cy.chooseObservationType('Producer');
       cy.get('select#report_field').select('Rapport 10 OGF');
       cy.get('select#evidence_type').select('Uploaded documents');
       cy.get('[data-test-id="documents-list-selected"]').contains('No evidence').should('be.visible');
@@ -277,7 +277,7 @@ describe('Observations', () => {
       cy.get('button').contains('Create').click();
 
       cy.get('a').contains('New observation').click();
-      cy.get('select#observation_type').select('Producer');
+      cy.chooseObservationType('Producer');
       cy.get('select#report_field').select('Rapport 10 OGF');
       // let's verify if Some document is on the report document list
       cy.get('select#evidence_type').select('Uploaded documents');
@@ -287,7 +287,7 @@ describe('Observations', () => {
 
     it('removes evidences associated with previous report when changing report', () => {
       cy.get('a').contains('New observation', { timeout: 10000 }).click();
-      cy.get('select#observation_type').select('Producer');
+      cy.chooseObservationType('Producer');
       cy.get('select#report_field').select('Rapport 13 OGF');
       // evidences
       cy.get('select#evidence_type').select('Uploaded documents');
