@@ -354,7 +354,7 @@
       }
     </ng-template>
     <ng-template #evidenceTemplate>
-      <fieldset #evidenceBlock class="-required">
+      <fieldset class="-required">
         <legend>{{'Evidence' | translate}}</legend>
         @if (f.submitted && !evidenceType) {
           <div class="help-text">{{'observation.evidenceType.invalid' | translate}}</div>
@@ -431,7 +431,7 @@
                   </ul>
                 } @else {
                   <div class="empty-list">
-                    <strong>{{'No evidence' | translate}}</strong>
+                    <strong>{{'observation.evidence.empty.title' | translate}}</strong>
                     {{ 'observation.evidence.empty.note' | translate }}
                   </div>
                   <!-- Prevents submitting until there is some evidence -->
@@ -463,7 +463,7 @@
                       }
                     </ul>
                   } @else if (reportChoice) {
-                    <div class="empty-list">{{ 'observation.evidence.reportEmpty.note' | translate }}</div>
+                    <p class="note">{{ 'observation.evidence.reportEmpty.note' | translate }}</p>
                   } @else {
                     <div class="empty-list">
                       {{ 'observation.evidence.noReport.note' | translate }}

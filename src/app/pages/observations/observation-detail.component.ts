@@ -63,7 +63,6 @@ interface GeoreferencedPhoto { // Usage georefered photo as evidence
 })
 export class ObservationDetailComponent implements OnDestroy {
   @ViewChild('reportBlock', { static: false }) reportBlock: ElementRef;
-  @ViewChild('evidenceBlock', { static: false }) evidenceBlock: ElementRef;
   @ViewChild('evidenceInput', { static: false }) evidenceInput: ElementRef;
   loading = false;
   objectKeys = Object.keys;
@@ -1498,7 +1497,7 @@ export class ObservationDetailComponent implements OnDestroy {
     this.evidenceFormOpen = true;
     setTimeout(() => {
       this.evidenceInput.nativeElement.value = '';
-      this.evidenceBlock.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      this.evidenceInput.nativeElement.closest('.evidence-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 300);
   }
 
