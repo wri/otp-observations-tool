@@ -48,4 +48,11 @@ describe('Observation coordinates', () => {
     cy.get('input#longitude_field').clear().type('9.7').blur();
     invalidMessage().should('be.visible');
   });
+
+  it('fills in the coordinates from a georeferenced photo', () => {
+    cy.get('input#photo_field').attachFile('photo_with_gps.jpg');
+    cy.get('select#coords_format_field').find('option:selected').should('contain', 'Decimal');
+    cy.get('input#latitude_field').should('have.value', '-2.5');
+    cy.get('input#longitude_field').should('have.value', '23.25');
+  });
 });
